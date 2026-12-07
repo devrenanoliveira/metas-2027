@@ -1020,6 +1020,13 @@
               <button class="btn btn-ghost" id="btnSummary" type="button">Copiar resumo do ano</button>
             </div>
           </div>
+          <div class="panel" style="margin-top:16px">
+            <h3>App desatualizado?</h3>
+            <p style="color:var(--muted); font-size:.95rem">Se o app ainda mostrar a versão antiga, limpem o cache: isso apaga os arquivos guardados neste aparelho e recarrega a versão mais nova. Suas metas, a reserva e o perfil não são apagados — eles ficam salvos online.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px">
+              <button class="btn" id="btnClearCache" type="button">Limpar cache e atualizar</button>
+            </div>
+          </div>
         </section>
 
           </main>
@@ -2201,6 +2208,43 @@
         try { document.execCommand("copy"); } catch (e) {}
         ta.remove();
       }
+
+      /* ---------- Limpar cache e atualizar ---------- */
+      var btnClearCache = document.getElementById("btnClearCache");
+      if (btnClearCache) btnClearCache.addEventListener("click", function () {
+        var btn = btnClearCache;
+        btn.disabled = true;
+        btn.textContent = "Limpando…";
+        var tasks = [];
+        try {
+          if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
+            tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.unregister().catch(function () {}); }));
+            }).catch(function () {}));
+          }
+        } catch (e) {}
+        try {
+          if (window.caches && caches.keys) {
+            tasks.push(caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k).catch(function () {}); }));
+            }).catch(function () {}));
+          }
+        } catch (e) {}
+        try { sessionStorage.removeItem("metas2027-seen-activity"); } catch (e) {}
+        Promise.all(tasks).then(function () {
+          toast("Cache limpo! Recarregando a versão mais nova…");
+          setTimeout(function () {
+            try {
+              var params = new URLSearchParams(location.search);
+              params.set("v", String(Date.now()));
+              var target = location.pathname + "?" + params.toString() + location.hash;
+              location.replace(target);
+            } catch (e) {
+              try { location.reload(); } catch (e2) {}
+            }
+          }, 600);
+        });
+      });
 
       /* ---------- Celebração de conquista ---------- */
       function celebrateGoal(g) {

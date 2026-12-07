@@ -516,6 +516,7 @@
         background: var(--green-strong); color: var(--on-green); padding: 12px 20px; border-radius: 999px;
         font-weight: 700; font-size: .93rem; box-shadow: 0 14px 34px rgba(0,0,0,.3); opacity: 0;
         transition: transform .3s ease, opacity .3s ease; z-index: 60; max-width: calc(100vw - 32px); text-align: center;
+        pointer-events: none; /* aviso só informa: nunca bloqueia o toque nos botões atrás dele */
       }
       @media (prefers-color-scheme: light) { .toast { background: #1e4230; } }
       .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
@@ -550,14 +551,21 @@
         .quick-grid { grid-template-columns: 1fr; }
         /* Hero compacto: a foto do casal vira uma faixa e o conteúdo começa logo */
         .hero { grid-template-columns: 1fr; border-radius: 22px; margin-top: 14px; }
-        .hero-img { order: -1; min-height: 190px; height: 48vw; max-height: 240px; }
-        .hero-img img { object-position: 50% 24%; }
+        /* Faixa centrada nos rostos: a ilustração do casal é retrato (bem mais alta
+           que larga), então a faixa fina anterior, com cover, mostrava só uma fatia
+           da imagem e cortava a cabeça e o queixo dos dois. Com a faixa quadrada e
+           o enquadramento no centro, os rostos aparecem inteiros. */
+        .hero-img { order: -1; min-height: 0; height: auto; aspect-ratio: 1 / 1; max-height: none; }
+        .hero-img img { position: absolute; inset: 0; object-position: 50% 50%; }
         .hero-olive--br { display: none; }
         .hero-olive--tl { display: none; }
         .hero-text { padding: 22px 20px 24px; gap: 12px; }
         .hero h1 { font-size: 1.72rem; }
         .hero-sub { font-size: .95rem; }
         .hero-cta .btn { flex: 1 1 auto; justify-content: center; }
+        /* No celular, o botão "Visão geral" do topo é redundante (a aba Início faz o
+           mesmo) e, com a foto em faixa quadrada, ele caía atrás da barra de abas fixa. */
+        .hero-cta [data-goto-view="overview"] { display: none; }
         .summary { grid-template-columns: repeat(2, 1fr); gap: 10px; }
         .stat { padding: 14px 14px 12px; }
         .reserva-grid { grid-template-columns: 1fr; }
@@ -771,13 +779,16 @@
       html.app-layout footer { margin-bottom: 8px; }
       html.app-layout .quick-grid { grid-template-columns: 1fr; }
       html.app-layout .hero { grid-template-columns: 1fr; border-radius: 22px; margin-top: 14px; }
-      html.app-layout .hero-img { order: -1; min-height: 190px; height: 48vw; max-height: 240px; }
-      html.app-layout .hero-img img { object-position: 50% 24%; }
+      /* Mesma correção da media query: faixa quadrada centrada nos rostos, para a
+         ilustração retrato do casal não cortar a cabeça nem o queixo dos dois. */
+      html.app-layout .hero-img { order: -1; min-height: 0; height: auto; aspect-ratio: 1 / 1; max-height: none; }
+      html.app-layout .hero-img img { position: absolute; inset: 0; object-position: 50% 50%; }
       html.app-layout .hero-olive--br, html.app-layout .hero-olive--tl { display: none; }
       html.app-layout .hero-text { padding: 22px 20px 24px; gap: 12px; }
       html.app-layout .hero h1 { font-size: 1.72rem; }
       html.app-layout .hero-sub { font-size: .95rem; }
       html.app-layout .hero-cta .btn { flex: 1 1 auto; justify-content: center; }
+      html.app-layout .hero-cta [data-goto-view="overview"] { display: none; }
       html.app-layout .summary { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       html.app-layout .stat { padding: 14px 14px 12px; }
       html.app-layout .reserva-grid { grid-template-columns: 1fr; }

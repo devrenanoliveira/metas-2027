@@ -1,0 +1,32 @@
+{
+  "name": "Metas 2027 — Renan & Francesca",
+  "short_name": "Metas 2027",
+  "description": "Metas, reserva, viagens e check-in mensal do casal Renan & Francesca para 2027.",
+  "lang": "pt-BR",
+  "start_url": "/metas-2027/",
+  "scope": "/metas-2027/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e4230",
+  "theme_color": "#1e4230",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

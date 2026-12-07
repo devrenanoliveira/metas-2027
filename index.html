@@ -101,7 +101,55 @@
       img { max-width: 100%; display: block; }
       h1, h2, h3 { font-family: "Bricolage Grotesque", "Manrope", sans-serif; line-height: 1.12; margin: 0; }
       p { margin: 0; }
-      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 90px; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px 90px; }
+
+      /* ---------- Layout com menu lateral ---------- */
+      .layout { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 22px; margin-top: 22px; align-items: start; }
+      .sidebar {
+        position: sticky; top: 16px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: 20px; padding: 16px 12px 14px; box-shadow: var(--shadow);
+      }
+      .sidebar-title { font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 2px 10px 10px; display:flex; align-items:center; gap:8px; }
+      .sidebar-title .olive-icon { width:18px; height:18px; }
+      .nav-list { display: flex; flex-direction: column; gap: 4px; }
+      .nav-item {
+        width: 100%; border: 0; background: transparent; color: var(--ink); text-align: left;
+        border-radius: 13px; padding: 10px 10px; display: flex; align-items: center; gap: 11px; min-height: 52px;
+      }
+      .nav-item:hover { background: var(--surface-2); }
+      .nav-item.is-active { background: var(--green-strong); color: var(--on-green); }
+      @media (prefers-color-scheme: light) { .nav-item.is-active { color: #f3efe0; } }
+      .nav-item.is-active .nav-desc, .nav-item.is-active .nav-count { color: var(--on-green-muted); }
+      .nav-item.is-active .nav-ico { background: rgba(255,255,255,.16); color: #e9b558; border-color: rgba(255,255,255,.18); }
+      .nav-ico {
+        width: 36px; height: 36px; border-radius: 10px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+        background: var(--green-soft); color: var(--green-strong); border: 1px solid var(--line); font-size: 1rem;
+      }
+      .nav-ico svg { width: 19px; height: 19px; }
+      .nav-main { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+      .nav-label { font-weight: 800; font-size: .96rem; }
+      .nav-desc { font-size: .76rem; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .nav-count { font-size: .76rem; font-weight: 800; color: var(--muted); background: var(--surface-2); border-radius: 999px; padding: 3px 8px; flex: none; }
+      .nav-item.is-active .nav-count { background: rgba(255,255,255,.16); color: var(--on-green); }
+      .sidebar-tip { margin: 14px 4px 2px; background: var(--olive-soft); border-radius: 12px; padding: 12px; font-size: .84rem; line-height: 1.45; color: var(--ink); }
+      .sidebar-tip strong { display:block; margin-bottom:2px; }
+      .main-pane { min-width: 0; }
+      .main-pane section.block { margin-top: 0; }
+      .view-panel[hidden] { display: none !important; }
+      .view-panel { animation: viewIn .22s ease; }
+      @keyframes viewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .view-panel { animation: none; } }
+      .view-head { margin-bottom: 16px; }
+      .view-head p { color: var(--muted); font-size: .94rem; margin-top: 4px; }
+      .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+      .quick-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+        text-align: left; display: flex; gap: 12px; align-items: flex-start; box-shadow: var(--shadow); width: 100%; color: var(--ink);
+      }
+      .quick-card:hover { border-color: var(--green); }
+      .quick-card h3 { font-size: 1rem; margin-bottom: 3px; }
+      .quick-card p { font-size: .87rem; color: var(--muted); line-height: 1.4; }
+      .quick-card .nav-ico { width: 40px; height: 40px; }
 
       /* ---------- Hero ---------- */
       .hero {
@@ -423,6 +471,16 @@
 
       /* ---------- Responsive ---------- */
       @media (max-width: 900px) {
+        .layout { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+        .sidebar { position: sticky; top: 0; z-index: 40; padding: 10px; border-radius: 16px; }
+        .sidebar-title, .sidebar-tip { display: none; }
+        .nav-list { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+        .nav-item { flex: 1 1 calc(33.333% - 6px); flex-direction: column; gap: 5px; padding: 9px 6px 8px; text-align: center; min-height: 64px; justify-content: center; }
+        .nav-main { align-items: center; }
+        .nav-desc, .nav-count { display: none; }
+        .nav-label { font-size: .84rem; line-height: 1.15; text-align: center; }
+        .nav-ico { width: 32px; height: 32px; border-radius: 9px; }
+        .quick-grid { grid-template-columns: 1fr; }
         .hero { grid-template-columns: 1fr; }
         .hero-img { order: -1; min-height: 380px; max-height: 460px; height: 54vw; }
         .hero-img img { object-position: 50% 30%; }
@@ -503,7 +561,8 @@
             <p class="olive-symbol"><svg class="olive-icon" aria-hidden="true"><use href="#olive-sprig"></use></svg><span>A oliveira é o símbolo da nossa família</span></p>
             <div class="hero-cta">
               <button class="btn btn-on-green" data-open-goal type="button">+ Nova meta</button>
-              <a class="btn btn-outline-green" href="#reserva">Ver a reserva</a>
+              <button class="btn btn-outline-green" data-goto-view="reserva" type="button">Ver a reserva</button>
+              <button class="btn btn-outline-green" data-goto-view="overview" type="button">Visão geral</button>
             </div>
           </div>
           <div class="hero-img">
@@ -513,7 +572,7 @@
 
         <div class="storage-warn" id="storageWarn" hidden>
           <strong>Este navegador não está guardando a cópia local neste aparelho</strong>
-          A sincronização online continua funcionando enquanto a página está aberta, mas, por segurança, baixem uma cópia em JSON ao final de cada uso (seção “Cópia de segurança”, no fim da página) — ou abram o app no navegador do celular, fora de abas anônimas.
+          A sincronização online continua funcionando enquanto a página está aberta, mas, por segurança, baixem uma cópia em JSON ao final de cada uso (no menu, em “Backup”) — ou abram o app no navegador do celular, fora de abas anônimas.
         </div>
 
         <div class="sync-bar" id="syncBar" role="status" aria-live="polite">
@@ -524,17 +583,43 @@
 
         <div class="profile-bar" id="profileBar" aria-label="Perfil atual"></div>
 
-        <div class="summary" id="summary" aria-label="Resumo do ano"></div>
+        <div class="layout" id="appLayout">
+          <aside class="sidebar" aria-label="Menu de temas">
+            <p class="sidebar-title"><svg class="olive-icon" aria-hidden="true"><use href="#olive-sprig"></use></svg> Organizar por tema</p>
+            <nav class="nav-list" id="mainNav" aria-label="Navegação principal">
+              <button type="button" class="nav-item is-active" data-view="overview"><span class="nav-ico" aria-hidden="true">⌂</span><span class="nav-main"><span class="nav-label">Visão geral</span><span class="nav-desc">Resumo e ano mês a mês</span></span></button>
+              <button type="button" class="nav-item" data-view="metas"><span class="nav-ico" aria-hidden="true">◎</span><span class="nav-main"><span class="nav-label">Metas</span><span class="nav-desc">Conquistas, viagens e desejos</span></span><span class="nav-count" id="navCountGoals">0</span></button>
+              <button type="button" class="nav-item" data-view="reserva"><span class="nav-ico" aria-hidden="true">⬢</span><span class="nav-main"><span class="nav-label">Reserva</span><span class="nav-desc">Objetivo e aportes</span></span><span class="nav-count" id="navCountReserve">—</span></button>
+              <button type="button" class="nav-item" data-view="viagens"><span class="nav-ico" aria-hidden="true">✈</span><span class="nav-main"><span class="nav-label">Viagens</span><span class="nav-desc">Orçamento por destino</span></span><span class="nav-count" id="navCountTrips">0</span></button>
+              <button type="button" class="nav-item" data-view="checkin"><span class="nav-ico" aria-hidden="true">♥</span><span class="nav-main"><span class="nav-label">Check-in</span><span class="nav-desc">Ritual mensal do casal</span></span><span class="nav-count" id="navCountCheckins">0</span></button>
+              <button type="button" class="nav-item" data-view="dicas"><span class="nav-ico" aria-hidden="true">✦</span><span class="nav-main"><span class="nav-label">Dicas do casal</span><span class="nav-desc">Como tirar as metas do papel</span></span></button>
+              <button type="button" class="nav-item" data-view="atividade"><span class="nav-ico" aria-hidden="true">☰</span><span class="nav-main"><span class="nav-label">Atividade</span><span class="nav-desc">Quem fez o quê</span></span></button>
+              <button type="button" class="nav-item" data-view="backup"><span class="nav-ico" aria-hidden="true">⤓</span><span class="nav-main"><span class="nav-label">Backup</span><span class="nav-desc">Cópia e resumo do ano</span></span></button>
+            </nav>
+            <div class="sidebar-tip"><strong>Um tema por vez</strong>Toque num tema ao lado e só ele aparece aqui — sem rolar a página inteira para achar o que você quer.</div>
+          </aside>
 
-        <section class="block" id="linha-do-tempo">
+          <main class="main-pane" id="mainPane">
+        <div class="view-panel" data-view-panel="overview">
+        <div class="summary" id="summary" aria-label="Resumo do ano" style="margin-top:0"></div>
+
+        <div class="quick-grid" aria-label="Atalhos rápidos">
+          <button type="button" class="quick-card" data-goto-view="metas"><span class="nav-ico" aria-hidden="true">◎</span><span><h3>Nossas metas</h3><p>Criem, filtrem e acompanhem o progresso de cada conquista, viagem e desejo.</p></span></button>
+          <button type="button" class="quick-card" data-goto-view="reserva"><span class="nav-ico" aria-hidden="true">⬢</span><span><h3>Reserva financeira</h3><p>Definam o objetivo, lancem aportes e vejam quanto falta por mês.</p></span></button>
+          <button type="button" class="quick-card" data-goto-view="viagens"><span class="nav-ico" aria-hidden="true">✈</span><span><h3>Viagens de 2027</h3><p>Orçamento item a item de cada destino, com quanto guardar até lá.</p></span></button>
+          <button type="button" class="quick-card" data-goto-view="dicas"><span class="nav-ico" aria-hidden="true">✦</span><span><h3>Dicas como casal</h3><p>Ideias práticas para alinhar prioridades, dinheiro e sonhos — sem briga.</p></span></button>
+        </div>
+
+        <section class="block" id="linha-do-tempo" style="margin-top:28px">
           <div class="sec-head">
             <h2><svg class="sec-olive" aria-hidden="true"><use href="#olive-sprig"></use></svg>2027 mês a mês</h2>
           </div>
           <p class="sec-sub">O ano inteiro numa olhada: quantas metas caem em cada mês e se o check-in do casal já foi feito.</p>
           <div class="cal-grid" id="calGrid"></div>
         </section>
+        </div>
 
-        <section class="block" id="metas">
+        <section class="block view-panel" data-view-panel="metas" id="metas" hidden>
           <div class="sec-head">
             <h2><svg class="sec-olive" aria-hidden="true"><use href="#olive-branch"></use></svg>Nossas metas</h2>
             <div class="sec-actions">
@@ -546,7 +631,7 @@
           <div id="goalSections"></div>
         </section>
 
-        <section class="block" id="reserva">
+        <section class="block view-panel" data-view-panel="reserva" id="reserva" hidden>
           <div class="sec-head">
             <h2><svg class="sec-olive" aria-hidden="true"><use href="#olive-sprig"></use></svg>Reserva financeira</h2>
           </div>
@@ -607,7 +692,7 @@
           </div>
         </section>
 
-        <section class="block" id="viagens">
+        <section class="block view-panel" data-view-panel="viagens" id="viagens" hidden>
           <div class="sec-head">
             <h2><svg class="sec-olive" aria-hidden="true"><use href="#olive-branch"></use></svg>Orçamento das viagens</h2>
             <div class="sec-actions">
@@ -622,7 +707,7 @@
           <div id="tripList"></div>
         </section>
 
-        <section class="block" id="checkin">
+        <section class="block view-panel" data-view-panel="checkin" id="checkin" hidden>
           <div class="sec-head">
             <h2><svg class="sec-olive" aria-hidden="true"><use href="#olive-sprig"></use></svg>Check-in do casal</h2>
             <div class="sec-actions">
@@ -633,7 +718,7 @@
           <div class="checkin-list" id="checkinList"></div>
         </section>
 
-        <section class="block" id="atividade">
+        <section class="block view-panel" data-view-panel="atividade" id="atividade" hidden>
           <div class="sec-head">
             <h2><svg class="sec-olive" aria-hidden="true"><use href="#olive-sprig"></use></svg>Atividade do casal</h2>
           </div>
@@ -643,7 +728,56 @@
           </div>
         </section>
 
-        <section class="block" id="backup">
+        <section class="block view-panel" data-view-panel="dicas" id="dicas" hidden>
+          <div class="sec-head">
+            <h2><svg class="sec-olive" aria-hidden="true"><use href="#olive-branch"></use></svg>Dicas de metas como casal</h2>
+            <div class="sec-actions"><button class="btn" data-open-goal type="button">+ Criar meta com a dica</button></div>
+          </div>
+          <p class="sec-sub">Meta de casal não é só somar duas listas. É escolher juntos o que importa, quanto custa, quem cuida de quê — e revisar sem transformar a conversa em cobrança. Usem estas dicas no check-in mensal de vocês.</p>
+
+          <div style="background:var(--green-strong);color:var(--on-green);border-radius:18px;padding:20px 22px;margin-bottom:16px">
+            <h3 style="font-size:1.15rem;margin-bottom:6px;color:#e9b558">A regra de ouro: 3 prioridades por vez</h3>
+            <p style="color:var(--on-green-muted);font-size:.95rem;line-height:1.55">Se tudo é prioridade, nada anda. Escolham no máximo <strong style="color:var(--on-green)">3 metas principais</strong> para o trimestre — uma conquista, uma viagem/desejo e a reserva. O resto fica na lista, sem culpa, esperando a vez.</p>
+          </div>
+
+          <div class="goal-grid" style="margin-bottom:16px">
+            <article class="goal-card"><span class="badge b-conquista">Começo</span><h3 class="goal-title">1. Sonhem separados, decidam juntos</h3><p class="goal-notes">Cada um escreve 5 desejos para 2027 sozinho, sem filtro. Depois vocês juntam as listas, marcam o que coincide e negociam o que é só de um — meta individual também vale, com dono definido (Renan, Francesca ou Dos dois).</p></article>
+            <article class="goal-card"><span class="badge b-desejo">Clareza</span><h3 class="goal-title">2. Meta boa tem número e data</h3><p class="goal-notes">Troquem “viajar mais” por “Viajar para o Nordeste em setembro, R$ 6.000”. Com custo e prazo preenchidos, o app já calcula quanto guardar por mês — e fica fácil saber se cabe no orçamento ou se precisa ajustar.</p></article>
+            <article class="goal-card"><span class="badge b-viagem">Dinheiro</span><h3 class="goal-title">3. Reserva primeiro, desejo depois</h3><p class="goal-notes">Definiram a meta da reserva? Guardem o aporte logo que o salário cai, antes dos gastos do mês. Tratem a reserva como uma conta fixa do casal — é ela que paga as outras metas sem cartão e sem aperto.</p></article>
+            <article class="goal-card"><span class="badge b-conquista">Divisão</span><h3 class="goal-title">4. Dividam papéis, não só custos</h3><p class="goal-notes">Para cada meta, um cuida da pesquisa e o outro do acompanhamento do dinheiro — e troquem no mês seguinte. Assim ninguém vira “o chato das planilhas” e os dois sabem onde cada plano está.</p></article>
+            <article class="goal-card"><span class="badge b-desejo">Ritmo</span><h3 class="goal-title">5. Pequeno toda semana vence grande uma vez</h3><p class="goal-notes">Guardar R$ 100 toda semana ou avançar 10% numa meta sem custo vale mais que um aporte enorme em janeiro e nada depois. Usem o botão “+ Guardar” / “+10%” para manter o hábito visível.</p></article>
+            <article class="goal-card"><span class="badge b-viagem">Celebração</span><h3 class="goal-title">6. Comemorem os marcos de 25%</h3><p class="goal-notes">Bateu 25%, 50%, 75% de uma meta? Marquem um jantar simples, uma foto ou um bilhete um para o outro. Casal que celebra o caminho não desiste na metade — e a atividade do app vira o álbum dessa história.</p></article>
+          </div>
+
+          <div class="panel" style="margin-bottom:16px">
+            <h3>Como montar uma meta que sai do papel — em 4 passos</h3>
+            <ol style="margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:.95rem;line-height:1.55">
+              <li><strong>Nomeiem com carinho e clareza:</strong> um título que os dois reconheçam (“Nossa primeira viagem longa”, não só “Viagem”).</li>
+              <li><strong>Preencham custo, prazo e prioridade:</strong> alta só para o que realmente não pode passar de 2027.</li>
+              <li><strong>Quebrem em primeiro passo:</strong> nas observações, escrevam a menor ação desta semana (pesquisar preço, abrir conta, ligar para alguém).</li>
+              <li><strong>Revisem no check-in:</strong> avançou, travou ou mudou de ideia? Ajustar a meta não é fracasso — é o plano acompanhando a vida real.</li>
+            </ol>
+          </div>
+
+          <div class="panel">
+            <h3>Perguntas para conversar no check-in (10 minutos)</h3>
+            <p style="color:var(--muted);font-size:.93rem;margin-bottom:10px">Escolham 2 ou 3 por mês — não precisa responder todas:</p>
+            <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:.95rem;line-height:1.55">
+              <li>Qual meta nos deu mais alegria neste mês — e por quê?</li>
+              <li>O que travou: foi dinheiro, tempo ou falta de combinar melhor?</li>
+              <li>Tem alguma meta que já não faz sentido para nós dois? O que entra no lugar?</li>
+              <li>Quanto conseguimos guardar — e o que vamos ajustar no próximo aporte?</li>
+              <li>Qual é o único foco que, se avançar, destrava os outros planos?</li>
+            </ul>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+              <button class="btn btn-small" type="button" data-goto-view="checkin">Ir para o check-in</button>
+              <button class="btn btn-ghost btn-small" type="button" data-goto-view="metas">Ver nossas metas</button>
+              <button class="btn btn-ghost btn-small" type="button" data-goto-view="reserva">Ver a reserva</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="block view-panel" data-view-panel="backup" id="backup" hidden>
           <div class="panel backup-panel">
             <div class="bp-text">
               <h3><svg class="backup-olive" aria-hidden="true"><use href="#olive-sprig"></use></svg>Cópia de segurança</h3>
@@ -657,6 +791,9 @@
             </div>
           </div>
         </section>
+
+          </main>
+        </div>
 
         <footer>
           <svg class="footer-olive" aria-hidden="true"><use href="#olive-branch"></use></svg>
@@ -1360,7 +1497,7 @@
           logActivity("criou a meta “" + data.title + "”");
           toast("Meta criada: " + data.title);
         }
-        save(); goalDialog.close(); renderAll();
+        save(); goalDialog.close(); renderAll(); showView("metas", true);
       });
       document.getElementById("gDelete").addEventListener("click", function () {
         var id = document.getElementById("gId").value;
@@ -1678,7 +1815,7 @@
         logActivity((isUpdate ? "atualizou" : "registrou") + " o check-in de " + monthLabel(month));
         save();
         document.getElementById("checkinDialog").close();
-        renderAll();
+        renderAll(); showView("checkin", true);
         toast("Check-in de " + monthLabel(month) + " salvo.");
       });
 
@@ -1826,6 +1963,49 @@
         }).join("");
       }
 
+      /* ---------- Navegação por temas (menu lateral / abas) ---------- */
+      var VIEW_IDS = ["overview", "metas", "reserva", "viagens", "checkin", "dicas", "atividade", "backup"];
+      var currentView = "overview";
+      function normalizeView(v) {
+        if (v === "linha-do-tempo" || v === "inicio" || v === "") return "overview";
+        return VIEW_IDS.indexOf(v) >= 0 ? v : "overview";
+      }
+      function showView(view, skipScroll) {
+        currentView = normalizeView(view);
+        document.querySelectorAll("[data-view-panel]").forEach(function (p) {
+          p.hidden = p.getAttribute("data-view-panel") !== currentView;
+        });
+        document.querySelectorAll("#mainNav .nav-item").forEach(function (b) {
+          var active = b.getAttribute("data-view") === currentView;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-current", active ? "page" : "false");
+        });
+        try { if ((location.hash || "").indexOf("hatch_") === -1) history.replaceState(null, "", currentView === "overview" ? location.pathname + location.search : "#" + currentView); } catch (e) {}
+        if (!skipScroll) {
+          var layout = document.getElementById("appLayout");
+          if (layout) {
+            var y = layout.getBoundingClientRect().top + window.scrollY - 10;
+            if (window.scrollY > y + 40 || window.scrollY < y - 300) window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+          }
+        }
+      }
+      function renderNavCounts() {
+        var g = document.getElementById("navCountGoals"); if (g) g.textContent = String(state.goals.length);
+        var t = document.getElementById("navCountTrips"); if (t) t.textContent = String(state.trips.length);
+        var c = document.getElementById("navCountCheckins"); if (c) c.textContent = String(state.checkins.length);
+        var r = document.getElementById("navCountReserve");
+        if (r) {
+          var savedR = reserveSaved(); var tgt = state.reserve.target;
+          r.textContent = tgt > 0 ? Math.min(100, Math.round((savedR / tgt) * 100)) + "%" : "—";
+        }
+      }
+      document.querySelectorAll("#mainNav .nav-item").forEach(function (b) {
+        b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
+      });
+      document.querySelectorAll("[data-goto-view]").forEach(function (b) {
+        b.addEventListener("click", function () { showView(b.getAttribute("data-goto-view")); });
+      });
+
       function renderAll() {
         renderSummary();
         renderCalendar();
@@ -1836,6 +2016,7 @@
         renderActivity();
         renderProfileBar();
         renderWidget();
+        renderNavCounts();
       }
       document.getElementById("btnSyncNow").addEventListener("click", function () { pullSync(true); });
       document.addEventListener("visibilitychange", function () {
@@ -1845,6 +2026,7 @@
 
       if (!testStorage()) { storageOK = false; showStorageWarn(); }
       renderAll();
+      showView(normalizeView((location.hash || "").replace("#", "")), true);
       pullSync(false);
       if (!currentProfile && document.documentElement.dataset.hatchView !== "widget") {
         setTimeout(function () { openProfileDialog(); }, 650);

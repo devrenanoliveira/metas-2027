@@ -24,7 +24,7 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Metas, reserva, viagens e check-in mensal do casal Renan & Francesca para 2027." />
     <!-- Instalar como app: ícone próprio e tela cheia, sem a barra do navegador -->
-    <link rel="manifest" href="manifest.json" />
+    <link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzFlNDIzMCIsImRlc2NyaXB0aW9uIjoiTWV0YXMsIHJlc2VydmEsIHZpYWdlbnMgZSBjaGVjay1pbiBtZW5zYWwgZG8gY2FzYWwgUmVuYW4gJiBGcmFuY2VzY2EgcGFyYSAyMDI3LiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi1tYXNrYWJsZS01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwibGFuZyI6InB0LUJSIiwibmFtZSI6Ik1ldGFzIDIwMjcg4oCUIFJlbmFuICYgRnJhbmNlc2NhIiwib3JpZW50YXRpb24iOiJwb3J0cmFpdCIsInNjb3BlIjoiLi4vIiwic2hvcnRfbmFtZSI6Ik1ldGFzIDIwMjciLCJzdGFydF91cmwiOiIuLi8iLCJ0aGVtZV9jb2xvciI6IiMxZTQyMzAifQ==" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#1e4230" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131814" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -144,6 +144,8 @@
       .nav-item.is-active .nav-count { background: rgba(255,255,255,.16); color: var(--on-green); }
       .sidebar-tip { margin: 14px 4px 2px; background: var(--olive-soft); border-radius: 12px; padding: 12px; font-size: .84rem; line-height: 1.45; color: var(--ink); }
       .sidebar-tip strong { display:block; margin-bottom:2px; }
+      /* Versão app (celular): barra de abas, botão flutuante e folha "Mais" — só aparecem até 900px */
+      .tabbar, .fab-new, .more-backdrop, .more-sheet { display: none; }
       .main-pane { min-width: 0; }
       .main-pane section.block { margin-top: 0; }
       .view-panel[hidden] { display: none !important; }
@@ -500,29 +502,101 @@
 
       /* ---------- Responsive ---------- */
       @media (max-width: 900px) {
+        /* Celular = versão app: nada de menu lateral espremido. A navegação é a barra
+           de abas fixa embaixo (polegar), com a folha "Mais" para os temas restantes. */
         .layout { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
-        .sidebar { position: sticky; top: 0; z-index: 40; padding: 10px; border-radius: 16px; }
-        .sidebar-title, .sidebar-tip { display: none; }
-        .nav-list { flex-direction: row; flex-wrap: wrap; gap: 6px; }
-        .nav-item { flex: 1 1 calc(33.333% - 6px); flex-direction: column; gap: 5px; padding: 9px 6px 8px; text-align: center; min-height: 64px; justify-content: center; }
-        .nav-main { align-items: center; }
-        .nav-desc, .nav-count { display: none; }
-        .nav-label { font-size: .84rem; line-height: 1.15; text-align: center; }
-        .nav-ico { width: 32px; height: 32px; border-radius: 9px; }
+        .sidebar { display: none; }
+        .wrap { padding-bottom: calc(152px + env(safe-area-inset-bottom, 0px)); }
+        footer { margin-bottom: 8px; }
         .quick-grid { grid-template-columns: 1fr; }
-        .hero { grid-template-columns: 1fr; }
-        .hero-img { order: -1; min-height: 380px; max-height: 460px; height: 54vw; }
-        .hero-img img { object-position: 50% 30%; }
+        /* Hero compacto: a foto do casal vira uma faixa e o conteúdo começa logo */
+        .hero { grid-template-columns: 1fr; border-radius: 22px; margin-top: 14px; }
+        .hero-img { order: -1; min-height: 190px; height: 48vw; max-height: 240px; }
+        .hero-img img { object-position: 50% 24%; }
         .hero-olive--br { display: none; }
         .hero-olive--tl { display: none; }
-        .hero-text { padding: 28px 24px 30px; }
-        .summary { grid-template-columns: repeat(2, 1fr); }
+        .hero-text { padding: 22px 20px 24px; gap: 12px; }
+        .hero h1 { font-size: 1.72rem; }
+        .hero-sub { font-size: .95rem; }
+        .hero-cta .btn { flex: 1 1 auto; justify-content: center; }
+        .summary { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .stat { padding: 14px 14px 12px; }
         .reserva-grid { grid-template-columns: 1fr; }
         .cal-grid { grid-template-columns: repeat(3, 1fr); }
         .ck-grid { grid-template-columns: 1fr; }
+        /* Alvos de toque de app: nada menor que 44px */
+        .btn { min-height: 48px; }
+        .btn-small { min-height: 44px; }
+        .chip { min-height: 44px; padding: 10px 16px; font-size: .92rem; }
+        .icon-btn { min-height: 44px; padding: 8px 14px; font-size: .88rem; }
+        .idea-chip { min-height: 44px; }
+        input, select, textarea { font-size: 16px; } /* 16px evita o zoom automático do iPhone ao focar no campo */
+        .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 90; }
+
+        /* ---------- Barra de abas fixa (navegação do app) ---------- */
+        .tabbar {
+          display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+          background: var(--surface); border-top: 1px solid var(--line);
+          box-shadow: 0 -8px 24px rgba(20, 30, 20, .14);
+          padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        }
+        .tab-item {
+          flex: 1 1 0; min-width: 0; border: 0; background: transparent; color: var(--muted);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+          min-height: 58px; padding: 6px 2px 4px; border-radius: 14px; font-weight: 700;
+        }
+        .tab-ico {
+          width: 46px; height: 30px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+          font-size: 1.22rem; line-height: 1; transition: background .15s ease, color .15s ease;
+        }
+        .tab-label { font-size: .74rem; line-height: 1.1; white-space: nowrap; }
+        .tab-item.is-active { color: var(--green-strong); }
+        .tab-item.is-active .tab-ico { background: var(--green-soft); color: var(--green-strong); }
+        .tab-item.is-active .tab-label { font-weight: 800; }
+
+        /* ---------- Botão flutuante "+ Nova meta" ---------- */
+        .fab-new {
+          display: inline-flex; align-items: center; gap: 7px; position: fixed; z-index: 75;
+          right: 16px; bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+          background: #e9b558; color: #33270a; border: 0; border-radius: 999px;
+          padding: 14px 20px; min-height: 54px; font-weight: 800; font-size: .98rem;
+          box-shadow: 0 12px 28px rgba(20, 30, 20, .30);
+        }
+        .fab-new:active { transform: scale(.97); }
+
+        /* ---------- Folha "Mais": os temas que não cabem na barra ---------- */
+        .more-backdrop {
+          display: block; position: fixed; inset: 0; z-index: 85; background: rgba(18, 26, 19, .5);
+          opacity: 0; pointer-events: none; transition: opacity .2s ease;
+        }
+        .more-backdrop.is-open { opacity: 1; pointer-events: auto; }
+        .more-sheet {
+          display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 86;
+          background: var(--surface); border-radius: 22px 22px 0 0; border-top: 1px solid var(--line);
+          box-shadow: 0 -16px 40px rgba(20, 30, 20, .25);
+          padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+          transform: translateY(105%); transition: transform .24s ease;
+        }
+        .more-sheet.is-open { transform: none; }
+        .more-grip { width: 42px; height: 5px; border-radius: 99px; background: var(--line); margin: 2px auto 12px; }
+        .more-title { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 1.05rem; margin-bottom: 8px; }
+        .more-item {
+          width: 100%; border: 0; background: transparent; color: var(--ink); text-align: left;
+          display: flex; align-items: center; gap: 12px; padding: 10px 8px; min-height: 60px; border-radius: 14px;
+        }
+        .more-item + .more-item { border-top: 1px solid var(--line); }
+        .more-item .nav-ico { width: 42px; height: 42px; border-radius: 12px; font-size: 1.1rem; }
+        .more-item .nav-label { font-size: 1rem; }
+        .more-item .nav-desc { font-size: .82rem; white-space: normal; }
+        .more-item.is-active { background: var(--green-soft); }
+        .more-item.is-active .nav-label { color: var(--green-strong); }
+        @media (prefers-reduced-motion: reduce) {
+          .more-sheet, .more-backdrop { transition: none; }
+        }
       }
       @media (max-width: 560px) {
-        .wrap { padding: 0 14px 70px; }
+        .wrap { padding: 0 14px calc(152px + env(safe-area-inset-bottom, 0px)); }
+        .goal-grid { grid-template-columns: 1fr; }
         .cal-grid { grid-template-columns: repeat(2, 1fr); }
         .aporte-form { grid-template-columns: 1fr 1fr; }
         .aporte-form .btn { grid-column: 1 / -1; justify-content: center; }
@@ -949,6 +1023,29 @@
         </section>
 
           </main>
+        </div>
+
+        <!-- Versão app (celular): barra de abas fixa, botão flutuante e folha "Mais".
+             No computador estes elementos ficam ocultos e vale o menu lateral. -->
+        <button class="fab-new" type="button" data-open-goal aria-label="Criar uma nova meta">+ Nova meta</button>
+
+        <nav class="tabbar" id="tabbar" aria-label="Navegação do app">
+          <button type="button" class="tab-item is-active" data-view="overview"><span class="tab-ico" aria-hidden="true">⌂</span><span class="tab-label">Início</span></button>
+          <button type="button" class="tab-item" data-view="metas"><span class="tab-ico" aria-hidden="true">◎</span><span class="tab-label">Metas</span></button>
+          <button type="button" class="tab-item" data-view="reserva"><span class="tab-ico" aria-hidden="true">⬢</span><span class="tab-label">Reserva</span></button>
+          <button type="button" class="tab-item" data-view="viagens"><span class="tab-ico" aria-hidden="true">✈</span><span class="tab-label">Viagens</span></button>
+          <button type="button" class="tab-item" data-view="checkin"><span class="tab-ico" aria-hidden="true">♥</span><span class="tab-label">Check-in</span></button>
+          <button type="button" class="tab-item" id="tabMore" aria-haspopup="true" aria-expanded="false"><span class="tab-ico" aria-hidden="true">☰</span><span class="tab-label">Mais</span></button>
+        </nav>
+
+        <div class="more-backdrop" id="moreBackdrop"></div>
+        <div class="more-sheet" id="moreSheet" role="dialog" aria-modal="false" aria-label="Mais temas">
+          <div class="more-grip" aria-hidden="true"></div>
+          <p class="more-title">Mais temas</p>
+          <button type="button" class="more-item" data-view="conquistas"><span class="nav-ico" aria-hidden="true">★</span><span class="nav-main"><span class="nav-label">Conquistas</span><span class="nav-desc">Metas batidas em 2027</span></span><span class="nav-count" id="moreCountAchievements">0</span></button>
+          <button type="button" class="more-item" data-view="dicas"><span class="nav-ico" aria-hidden="true">✦</span><span class="nav-main"><span class="nav-label">Dicas do casal</span><span class="nav-desc">Como tirar as metas do papel</span></span></button>
+          <button type="button" class="more-item" data-view="atividade"><span class="nav-ico" aria-hidden="true">☰</span><span class="nav-main"><span class="nav-label">Atividade</span><span class="nav-desc">Quem fez o quê</span></span></button>
+          <button type="button" class="more-item" data-view="backup"><span class="nav-ico" aria-hidden="true">⤓</span><span class="nav-main"><span class="nav-label">Backup</span><span class="nav-desc">Instalar o app, cópia e resumo do ano</span></span></button>
         </div>
 
         <footer>
@@ -2483,6 +2580,18 @@
           b.classList.toggle("is-active", active);
           b.setAttribute("aria-current", active ? "page" : "false");
         });
+        /* Versão app: a barra de abas e a folha "Mais" acompanham o tema atual */
+        document.querySelectorAll("#tabbar .tab-item[data-view]").forEach(function (b) {
+          var active = b.getAttribute("data-view") === currentView;
+          b.classList.toggle("is-active", active);
+          if (active) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+        });
+        document.querySelectorAll("#moreSheet .more-item").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-view") === currentView);
+        });
+        var moreBtn = document.getElementById("tabMore");
+        if (moreBtn) moreBtn.classList.toggle("is-active", ["conquistas", "dicas", "atividade", "backup"].indexOf(currentView) >= 0);
+        closeMoreSheet();
         try { if ((location.hash || "").indexOf("hatch_") === -1) history.replaceState(null, "", currentView === "overview" ? location.pathname + location.search : "#" + currentView); } catch (e) {}
         if (!skipScroll) {
           var layout = document.getElementById("appLayout");
@@ -2497,6 +2606,7 @@
         var t = document.getElementById("navCountTrips"); if (t) t.textContent = String(state.trips.length);
         var c = document.getElementById("navCountCheckins"); if (c) c.textContent = String(state.checkins.length);
         var ach = document.getElementById("navCountAchievements"); if (ach) ach.textContent = String(state.goals.filter(goalDone).length);
+        var achM = document.getElementById("moreCountAchievements"); if (achM) achM.textContent = String(state.goals.filter(goalDone).length);
         var r = document.getElementById("navCountReserve");
         if (r) {
           var savedR = reserveSaved(); var tgt = state.reserve.target;
@@ -2506,6 +2616,37 @@
       document.querySelectorAll("#mainNav .nav-item").forEach(function (b) {
         b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
       });
+      /* ---------- Versão app: barra de abas + folha "Mais" ---------- */
+      function openMoreSheet() {
+        var sheet = document.getElementById("moreSheet");
+        var backdrop = document.getElementById("moreBackdrop");
+        var btn = document.getElementById("tabMore");
+        if (sheet) sheet.classList.add("is-open");
+        if (backdrop) backdrop.classList.add("is-open");
+        if (btn) btn.setAttribute("aria-expanded", "true");
+      }
+      function closeMoreSheet() {
+        var sheet = document.getElementById("moreSheet");
+        var backdrop = document.getElementById("moreBackdrop");
+        var btn = document.getElementById("tabMore");
+        if (sheet) sheet.classList.remove("is-open");
+        if (backdrop) backdrop.classList.remove("is-open");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+      document.querySelectorAll("#tabbar .tab-item[data-view]").forEach(function (b) {
+        b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
+      });
+      document.querySelectorAll("#moreSheet .more-item").forEach(function (b) {
+        b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
+      });
+      var tabMoreBtn = document.getElementById("tabMore");
+      if (tabMoreBtn) tabMoreBtn.addEventListener("click", function () {
+        var sheet = document.getElementById("moreSheet");
+        if (sheet && sheet.classList.contains("is-open")) closeMoreSheet(); else openMoreSheet();
+      });
+      var moreBackdropEl = document.getElementById("moreBackdrop");
+      if (moreBackdropEl) moreBackdropEl.addEventListener("click", closeMoreSheet);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMoreSheet(); });
       document.querySelectorAll("[data-goto-view]").forEach(function (b) {
         b.addEventListener("click", function () { showView(b.getAttribute("data-goto-view")); });
       });
@@ -2535,9 +2676,9 @@
       checkWhatsNew();
       showView(normalizeView((location.hash || "").replace("#", "")), true);
       pullSync(false);
-      if (!currentProfile && document.documentElement.dataset.hatchView !== "widget") {
-        setTimeout(function () { openProfileDialog(); }, 650);
-      }
+      /* Sem perfil escolhido, NÃO abrimos o diálogo por cima do app: a barra de perfil
+         já mostra "Quem está usando?" com o botão "Escolher perfil" bem visível, e a
+         pessoa escolhe quando quiser, sem o app ficar bloqueado atrás de um modal. */
     </script>
   </body>
 </html>

@@ -469,6 +469,24 @@
       .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
       @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 
+      /* ---------- Contraste no modo escuro: fundos verde-claros pedem texto escuro ---------- */
+      /* No dark, --green-strong vira verde-claro (#a9dcb4); manter --on-green claro deixava
+         o item selecionado do menu (e chips/avisos ativos) ilegível: claro sobre claro. */
+      @media (prefers-color-scheme: dark) {
+        .nav-item.is-active,
+        .chip[aria-pressed="true"],
+        .toast,
+        .profile-avatar.renan,
+        .profile-option.renan .po-avatar,
+        #dicas div[style*="green-strong"] {
+          --on-green: #14231a;
+          --on-green-muted: #33523c;
+        }
+        .nav-item.is-active .nav-ico { background: rgba(20, 35, 26, .14); color: #14231a; border-color: rgba(20, 35, 26, .16); }
+        .nav-item.is-active .nav-count { background: rgba(20, 35, 26, .14); }
+        #dicas div[style*="green-strong"] h3 { color: #6e4d0e !important; }
+      }
+
       /* ---------- Responsive ---------- */
       @media (max-width: 900px) {
         .layout { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }

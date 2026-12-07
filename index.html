@@ -19,6 +19,45 @@
       }
     })();
     </script>
+    <script id="metas-layout-detect">
+    (() => {
+      /* Detecção de celular pelo aparelho (tela física + toque), e NÃO pela largura
+         da viewport: se o navegador estiver em "site para computador" (Chrome/Samsung
+         Internet) ou o app instalado herdar viewport larga, a media query de 900px
+         nunca dispara e o celular mostra o layout de computador espremido. Aqui a
+         gente marca html.app-layout nesses aparelhos e o CSS força a interface de
+         app (barra de abas, sem menu lateral) em qualquer largura de viewport. */
+      try {
+        var root = document.documentElement;
+        var sw = (window.screen && window.screen.width) || 0;
+        var sh = (window.screen && window.screen.height) || 0;
+        var shortSide = Math.min(sw || 9999, sh || 9999);
+        var coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        var touch = (navigator.maxTouchPoints || 0) > 0 || "ontouchstart" in window;
+        if (shortSide <= 700 && (coarse || touch)) root.classList.add("app-layout");
+        var fixScale = function () {
+          if (!root.classList.contains("app-layout")) return;
+          var iw = window.innerWidth || 0;
+          /* Viewport de computador num aparelho de celular: o navegador encolhe a
+             página inteira para caber na tela. O zoom compensa a escala para o
+             texto voltar ao tamanho de app. */
+          if (iw >= 900 && shortSide > 0 && shortSide <= 480) {
+            var z = iw / shortSide;
+            if (z > 1.4 && z < 3.2) {
+              root.style.zoom = String(Math.round(z * 100) / 100);
+              root.classList.add("app-zoomed");
+              return;
+            }
+          }
+          root.style.zoom = "";
+          root.classList.remove("app-zoomed");
+        };
+        fixScale();
+        window.addEventListener("resize", fixScale);
+        window.addEventListener("orientationchange", fixScale);
+      } catch (e) {}
+    })();
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
@@ -717,6 +756,106 @@
       html[data-hatch-size="watch"] #widget, html[data-hatch-size="watch_round"] #widget { background: #10150f; color: #ede8d8; border-radius: 24px; }
       html[data-hatch-size="watch_round"] #widget { border-radius: 50%; padding: 26px; text-align: center; align-items: center; }
       html[data-hatch-size="watch_round"] .w-row { justify-content: center; }
+    </style>
+    <style>
+      /* ---------- Interface de app forçada (html.app-layout) ----------
+         Mesmas regras do @media (max-width: 900px) e (max-width: 560px), mas
+         valendo pela classe que o script de detecção coloca no <html> quando o
+         aparelho é um celular — mesmo que o navegador esteja em "site para
+         computador" e a viewport seja larga. No celular comum, estas regras e
+         as media queries dizem a mesma coisa; no computador, a classe nunca
+         é aplicada e nada muda. */
+      html.app-layout .wrap { max-width: 780px; padding-bottom: calc(152px + env(safe-area-inset-bottom, 0px)); }
+      html.app-layout .layout { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+      html.app-layout .sidebar { display: none; }
+      html.app-layout footer { margin-bottom: 8px; }
+      html.app-layout .quick-grid { grid-template-columns: 1fr; }
+      html.app-layout .hero { grid-template-columns: 1fr; border-radius: 22px; margin-top: 14px; }
+      html.app-layout .hero-img { order: -1; min-height: 190px; height: 48vw; max-height: 240px; }
+      html.app-layout .hero-img img { object-position: 50% 24%; }
+      html.app-layout .hero-olive--br, html.app-layout .hero-olive--tl { display: none; }
+      html.app-layout .hero-text { padding: 22px 20px 24px; gap: 12px; }
+      html.app-layout .hero h1 { font-size: 1.72rem; }
+      html.app-layout .hero-sub { font-size: .95rem; }
+      html.app-layout .hero-cta .btn { flex: 1 1 auto; justify-content: center; }
+      html.app-layout .summary { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      html.app-layout .stat { padding: 14px 14px 12px; }
+      html.app-layout .reserva-grid { grid-template-columns: 1fr; }
+      html.app-layout .cal-grid { grid-template-columns: repeat(2, 1fr); }
+      html.app-layout .ck-grid { grid-template-columns: 1fr; }
+      html.app-layout .btn { min-height: 48px; }
+      html.app-layout .btn-small { min-height: 44px; }
+      html.app-layout .chip { min-height: 44px; padding: 10px 16px; font-size: .92rem; }
+      html.app-layout .icon-btn { min-height: 44px; padding: 8px 14px; font-size: .88rem; }
+      html.app-layout .idea-chip { min-height: 44px; }
+      html.app-layout input, html.app-layout select, html.app-layout textarea { font-size: 16px; }
+      html.app-layout .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 90; }
+      html.app-layout .goal-grid { grid-template-columns: 1fr; }
+      html.app-layout .aporte-form { grid-template-columns: 1fr 1fr; }
+      html.app-layout .aporte-form .btn { grid-column: 1 / -1; justify-content: center; }
+      html.app-layout .trip-add { grid-template-columns: 1fr; }
+      html.app-layout .dlg-form { grid-template-columns: 1fr; }
+      html.app-layout .mini-form { grid-template-columns: 1fr; }
+      html.app-layout .stat .stat-value { font-size: 1.55rem; }
+      html.app-layout .install-platforms { grid-template-columns: 1fr; }
+      /* Barra de abas, botão flutuante e folha "Mais" visíveis na interface de app */
+      html.app-layout .tabbar {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+        background: var(--surface); border-top: 1px solid var(--line);
+        box-shadow: 0 -8px 24px rgba(20, 30, 20, .14);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      }
+      html.app-layout .tab-item {
+        flex: 1 1 0; min-width: 0; border: 0; background: transparent; color: var(--muted);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        min-height: 58px; padding: 6px 2px 4px; border-radius: 14px; font-weight: 700;
+      }
+      html.app-layout .tab-ico {
+        width: 46px; height: 30px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+        font-size: 1.22rem; line-height: 1; transition: background .15s ease, color .15s ease;
+      }
+      html.app-layout .tab-label { font-size: .74rem; line-height: 1.1; white-space: nowrap; }
+      html.app-layout .tab-item.is-active { color: var(--green-strong); }
+      html.app-layout .tab-item.is-active .tab-ico { background: var(--green-soft); color: var(--green-strong); }
+      html.app-layout .tab-item.is-active .tab-label { font-weight: 800; }
+      html.app-layout .fab-new {
+        display: inline-flex; align-items: center; gap: 7px; position: fixed; z-index: 75;
+        right: 16px; bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+        background: #e9b558; color: #33270a; border: 0; border-radius: 999px;
+        padding: 14px 20px; min-height: 54px; font-weight: 800; font-size: .98rem;
+        box-shadow: 0 12px 28px rgba(20, 30, 20, .30);
+      }
+      html.app-layout .fab-new:active { transform: scale(.97); }
+      html.app-layout .more-backdrop {
+        display: block; position: fixed; inset: 0; z-index: 85; background: rgba(18, 26, 19, .5);
+        opacity: 0; pointer-events: none; transition: opacity .2s ease;
+      }
+      html.app-layout .more-backdrop.is-open { opacity: 1; pointer-events: auto; }
+      html.app-layout .more-sheet {
+        display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 86;
+        background: var(--surface); border-radius: 22px 22px 0 0; border-top: 1px solid var(--line);
+        box-shadow: 0 -16px 40px rgba(20, 30, 20, .25);
+        padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+        transform: translateY(105%); transition: transform .24s ease;
+      }
+      html.app-layout .more-sheet.is-open { transform: none; }
+      html.app-layout .more-grip { width: 42px; height: 5px; border-radius: 99px; background: var(--line); margin: 2px auto 12px; }
+      html.app-layout .more-title { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 1.05rem; margin-bottom: 8px; }
+      html.app-layout .more-item {
+        width: 100%; border: 0; background: transparent; color: var(--ink); text-align: left;
+        display: flex; align-items: center; gap: 12px; padding: 10px 8px; min-height: 60px; border-radius: 14px;
+      }
+      html.app-layout .more-item + .more-item { border-top: 1px solid var(--line); }
+      html.app-layout .more-item .nav-ico { width: 42px; height: 42px; border-radius: 12px; font-size: 1.1rem; }
+      html.app-layout .more-item .nav-label { font-size: 1rem; }
+      html.app-layout .more-item .nav-desc { font-size: .82rem; white-space: normal; }
+      html.app-layout .more-item.is-active { background: var(--green-soft); }
+      html.app-layout .more-item.is-active .nav-label { color: var(--green-strong); }
+      @media (prefers-reduced-motion: reduce) {
+        html.app-layout .more-sheet, html.app-layout .more-backdrop { transition: none; }
+      }
+      /* Sem a classe (computador de verdade), a largura volta ao normal */
+      html.app-layout .wrap { padding-left: 14px; padding-right: 14px; }
     </style>
   </head>
   <body>

@@ -370,6 +370,9 @@
       .cat-block { margin-top: 30px; }
       #goalSections > .cat-block:first-child { margin-top: 0; }
       #goalSections > .cat-banner + .cat-block { margin-top: 0; }
+      #goalSections > .cat-head + .cat-block { margin-top: 0; }
+      .filter-summary { margin-bottom: 18px; }
+      .filter-summary .cat-total { font-size: 1rem; }
       .cat-banner { border-radius: 20px; overflow: hidden; position: relative; margin-bottom: 16px; box-shadow: var(--shadow); }
       .cat-banner img { width: 100%; height: 170px; object-fit: cover; }
       .cat-banner .cat-banner-label {
@@ -2655,13 +2658,44 @@
         h += "</div></article>";
         return h;
       }
+      /* Contador do filtro selecionado: banner, contador e lista sempre do
+         mesmo filtro. Em "Todas" o contador é o total geral (com a quebra por
+         frente), para não parecer o filtro Fé quando só há metas de fé. */
+      function pluralCount(n, one, many) { return n + " " + (n === 1 ? one : many); }
+      function filterSummary(visible) {
+        var done = visible.filter(goalDone).length;
+        var doneTxt = pluralCount(done, "concluída", "concluídas");
+        if (activeFilter === "todas") {
+          var rest = visible.filter(function (g) { return !isFaithGoal(g); });
+          var byCat = function (cat) { return rest.filter(function (g) { return g.category === cat; }).length; };
+          return pluralCount(visible.length, "meta no total", "metas no total") + " · " + doneTxt +
+            " — " + visible.filter(isFaithGoal).length + " de fé" +
+            " · " + pluralCount(byCat("conquista"), "conquista", "conquistas") +
+            " · " + pluralCount(byCat("viagem"), "viagem", "viagens") +
+            " · " + pluralCount(byCat("desejo"), "desejo", "desejos");
+        }
+        if (activeFilter === "fe") return pluralCount(visible.length, "meta de fé", "metas de fé") + " · " + doneTxt;
+        if (activeFilter === "concluidas") return pluralCount(visible.length, "meta concluída", "metas concluídas");
+        if (activeFilter === "renan") return pluralCount(visible.length, "meta do Renan e dos dois", "metas do Renan e dos dois") + " · " + doneTxt;
+        if (activeFilter === "francesca") return pluralCount(visible.length, "meta da Francesca e dos dois", "metas da Francesca e dos dois") + " · " + doneTxt;
+        var cost = visible.reduce(function (a, g) { return a + (+g.cost || 0); }, 0);
+        var head = activeFilter === "viagem"
+          ? pluralCount(visible.length, "viagem", "viagens") + " · " + doneTxt
+          : activeFilter === "desejo"
+            ? pluralCount(visible.length, "desejo", "desejos") + " · " + pluralCount(done, "concluído", "concluídos")
+            : pluralCount(visible.length, "conquista", "conquistas") + " · " + doneTxt;
+        return head + (cost > 0 ? " · " + fmtMoney(cost) + " em custos estimados" : "");
+      }
+      function filterSummaryHtml(visible) {
+        return '<div class="cat-head filter-summary"><span class="cat-total">' + filterSummary(visible) + "</span></div>";
+      }
       function renderGoals() {
         renderFilters();
         var wrap = document.getElementById("goalSections");
         var visible = state.goals.filter(goalMatches);
         var filterBanner = bannerHtml(FILTER_BANNERS[activeFilter] || FILTER_BANNERS.todas);
         if (!state.goals.length) {
-          wrap.innerHTML = filterBanner + '<div class="empty"><svg class="empty-olive" aria-hidden="true"><use href="#olive-branch"></use></svg><strong>Nenhuma meta cadastrada ainda</strong>Comecem com uma ideia rápida ou criem a primeira meta de vocês:' +
+          wrap.innerHTML = filterBanner + filterSummaryHtml(visible) + '<div class="empty"><svg class="empty-olive" aria-hidden="true"><use href="#olive-branch"></use></svg><strong>Nenhuma meta cadastrada ainda</strong>Comecem com uma ideia rápida ou criem a primeira meta de vocês:' +
             '<div class="ideas">' +
             Object.keys(IDEAS).map(function (cat) {
               return IDEAS[cat].map(function (idea) {
@@ -2672,36 +2706,54 @@
           return;
         }
         if (!visible.length) {
-          /* Filtro vazio também mostra a imagem representativa do filtro. */
-          wrap.innerHTML = filterBanner + '<div class="empty"><svg class="empty-olive" aria-hidden="true"><use href="#olive-sprig"></use></svg><strong>Nada por aqui neste filtro</strong>Troquem o filtro ou criem uma meta nova.</div>';
+          /* Filtro vazio também mostra banner e contador do próprio filtro. */
+          var emptyTitle = {
+            fe: "Nenhuma meta de fé cadastrada ainda",
+            conquista: "Nenhuma conquista cadastrada ainda",
+            viagem: "Nenhuma viagem cadastrada ainda",
+            desejo: "Nenhum desejo cadastrado ainda",
+            renan: "Nenhuma meta do Renan ou dos dois ainda",
+            francesca: "Nenhuma meta da Francesca ou dos dois ainda",
+            concluidas: "Nenhuma meta concluída ainda"
+          }[activeFilter] || "Nada por aqui neste filtro";
+          wrap.innerHTML = filterBanner + filterSummaryHtml(visible) + '<div class="empty"><svg class="empty-olive" aria-hidden="true"><use href="#olive-sprig"></use></svg><strong>' + emptyTitle + '</strong>Troquem o filtro ou criem uma meta nova.</div>';
           return;
         }
-        var html = "";
-        /* "Do Renan", "Da Francesca" e "Concluídas" ganham o próprio banner no
-           topo; nos demais filtros, o banner da seção já é o do filtro. */
-        if (activeFilter === "renan" || activeFilter === "francesca" || activeFilter === "concluidas") {
-          html += filterBanner;
-        }
-        /* Metas de fé sempre em seção própria, com o banner da Fé — em qualquer
-           filtro em que apareçam (Todas, Fé, Do Renan, Da Francesca, Concluídas). */
+        /* Todo filtro abre com o seu banner e o seu contador. Abaixo, as
+           seções (Fé, Conquistas, Viagens, Desejos) só repetem banner e
+           contador quando não são o próprio filtro — assim "Todas" mostra o
+           banner de Todas e o total geral antes das seções, e "Fé" não
+           duplica o banner da Fé. */
+        var html = filterBanner + filterSummaryHtml(visible);
         var faithList = visible.filter(isFaithGoal);
         var restVisible = visible.filter(function (g) { return !isFaithGoal(g); });
         if (faithList.length) {
           faithList.sort(function (a, b) { return (a.deadline || "9999") < (b.deadline || "9999") ? -1 : 1; });
-          var faithDone = faithList.filter(goalDone).length;
-          html += '<div class="cat-block">';
-          html += bannerHtml(FILTER_BANNERS.fe);
-          html += '<div class="cat-head"><span class="cat-total">' + faithList.length + (faithList.length === 1 ? " meta de fé" : " metas de fé") + " · " + faithDone + (faithDone === 1 ? " concluída" : " concluídas") + "</span></div>";
-          html += '<div class="goal-grid">' + faithList.map(goalCard).join("") + "</div></div>";
+          if (activeFilter === "fe") {
+            html += '<div class="goal-grid">' + faithList.map(goalCard).join("") + "</div>";
+          } else {
+            var faithDone = faithList.filter(goalDone).length;
+            html += '<div class="cat-block">';
+            html += bannerHtml(FILTER_BANNERS.fe);
+            html += '<div class="cat-head"><span class="cat-total">' + pluralCount(faithList.length, "meta de fé", "metas de fé") + " · " + pluralCount(faithDone, "concluída", "concluídas") + "</span></div>";
+            html += '<div class="goal-grid">' + faithList.map(goalCard).join("") + "</div></div>";
+          }
         }
         ["conquista", "viagem", "desejo"].forEach(function (cat) {
           var list = restVisible.filter(function (g) { return g.category === cat; });
           if (!list.length) return;
           list.sort(function (a, b) { return (a.deadline || "9999") < (b.deadline || "9999") ? -1 : 1; });
+          if (activeFilter === cat) {
+            html += '<div class="goal-grid">' + list.map(goalCard).join("") + "</div>";
+            return;
+          }
           var catCost = list.reduce(function (a, g) { return a + (+g.cost || 0); }, 0);
+          var catDone = list.filter(goalDone).length;
           var countTxt = cat === "desejo"
-            ? list.length + (list.length === 1 ? " desejo" : " desejos")
-            : list.length + (list.length === 1 ? " meta" : " metas");
+            ? pluralCount(list.length, "desejo", "desejos") + " · " + pluralCount(catDone, "concluído", "concluídos")
+            : cat === "viagem"
+              ? pluralCount(list.length, "viagem", "viagens") + " · " + pluralCount(catDone, "concluída", "concluídas")
+              : pluralCount(list.length, "conquista", "conquistas") + " · " + pluralCount(catDone, "concluída", "concluídas");
           html += '<div class="cat-block">';
           html += bannerHtml({ img: CATS[cat].img, label: CATS[cat].label, alt: CATS[cat].alt, pos: CATS[cat].pos });
           html += '<div class="cat-head"><span class="cat-total">' + countTxt + (catCost > 0 ? " · " + fmtMoney(catCost) + " em custos estimados" : "") + "</span></div>";

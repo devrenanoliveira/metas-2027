@@ -1161,7 +1161,7 @@
           <div class="panel backup-panel">
             <div class="bp-text">
               <h3><svg class="backup-olive" aria-hidden="true"><use href="#olive-sprig"></use></svg>Cópia de segurança</h3>
-              <p>As metas e a reserva ficam salvos online, na planilha compartilhada de vocês: o que um atualiza, o outro vê no próprio celular. Baixem uma cópia em JSON de tempos em tempos como segurança extra. Se restaurarem uma cópia antiga, ela passa a valer online para os dois.</p>
+              <p>As metas e a reserva ficam salvos online, na planilha compartilhada de vocês: o que um registra aparece no celular do outro sozinho, em poucos segundos, sem precisar fechar e reabrir o app. Baixem uma cópia em JSON de tempos em tempos como segurança extra. Se restaurarem uma cópia antiga, ela passa a valer online para os dois.</p>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap">
               <button class="btn btn-ghost" id="btnExport" type="button">Baixar cópia (JSON)</button>
@@ -1522,15 +1522,25 @@
         }
       }
       function save() {
+        editedThisSession = true;
         state._updatedAt = new Date().toISOString();
         persistLocal();
         scheduleSync();
       }
 
-      /* ---------- Sincronização online (Apps Script + planilha compartilhada) ---------- */
+      /* ---------- Sincronização online (Apps Script + planilha compartilhada) ----------
+         Atualização forçada: além de buscar ao abrir e ao voltar para a tela, o app
+         verifica a nuvem sozinho a cada poucos segundos enquanto está aberto. Qualquer
+         mudança registrada num aparelho aparece no outro sem fechar e reabrir — e, se os
+         dois mexerem ao mesmo tempo, as mudanças são combinadas em vez de uma apagar a outra. */
+      var AUTO_SYNC_MS = 15000;
       var syncTimer = null;
       var syncBusy = false;
       var syncQueued = false;
+      var baseState = null; /* último estado que sabemos ser igual ao da nuvem */
+      var editedThisSession = false;
+      var lastPullAt = 0;
+
       function setSyncStatus(kind, text) {
         var dot = document.getElementById("syncDot");
         var label = document.getElementById("syncText");
@@ -1541,60 +1551,285 @@
         var d = new Date();
         return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
       }
-      function scheduleSync() {
-        setSyncStatus("is-busy", "Salvando online…");
-        clearTimeout(syncTimer);
-        syncTimer = setTimeout(pushSync, 900);
+      function setSyncOk() {
+        setSyncStatus("is-ok", "Online — sincronizado às " + syncTimeLabel() + ". O que um registra aparece no aparelho do outro sozinho.");
       }
-      function pushSync() {
-        if (syncBusy) { syncQueued = true; return; }
-        syncBusy = true;
+      function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
+      function contentJson(s) {
+        var c = cloneState(s);
+        delete c._updatedAt;
+        return JSON.stringify(c);
+      }
+      function sameContent(a, b) { return contentJson(a) === contentJson(b); }
+      function isLocalDirty() { return baseState !== null && !sameContent(state, baseState); }
+
+      /* merge:inicio — combinação de mudanças simultâneas (base, local, remoto) */
+      function cloneVal(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+      function sameJson(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+      function mergeKeyById(it) { return it && it.id ? it.id : "sem-id:" + JSON.stringify(it); }
+      function mergeKeyByMonth(it) { return it && it.month ? it.month : mergeKeyById(it); }
+      function mergeItemFields(base, local, remote) {
+        var out = {};
+        var keys = {};
+        [base, local, remote].forEach(function (o) {
+          if (o) Object.keys(o).forEach(function (k) { keys[k] = true; });
+        });
+        Object.keys(keys).forEach(function (k) {
+          var bv = base ? base[k] : undefined;
+          var lv = local ? local[k] : undefined;
+          var rv = remote ? remote[k] : undefined;
+          if (sameJson(lv, bv)) { if (rv !== undefined) out[k] = cloneVal(rv); }
+          else if (lv !== undefined) out[k] = cloneVal(lv);
+        });
+        return out;
+      }
+      function mergeList(baseList, localList, remoteList, keyFn) {
+        function index(list) {
+          var m = {};
+          (list || []).forEach(function (it) { var k = keyFn(it); if (!(k in m)) m[k] = it; });
+          return m;
+        }
+        var b = index(baseList), l = index(localList), r = index(remoteList);
+        var order = [], seen = {};
+        [remoteList, localList, baseList].forEach(function (list) {
+          (list || []).forEach(function (it) {
+            var k = keyFn(it);
+            if (!seen[k]) { seen[k] = true; order.push(k); }
+          });
+        });
+        var out = [];
+        order.forEach(function (k) {
+          var bv = b[k], lv = l[k], rv = r[k];
+          if (bv && lv && rv) out.push(mergeItemFields(bv, lv, rv));
+          else if (bv && lv && !rv) { if (!sameJson(lv, bv)) out.push(cloneVal(lv)); } /* remoto excluiu; se o local editou, a edição fica */
+          else if (bv && !lv && rv) { if (!sameJson(rv, bv)) out.push(cloneVal(rv)); } /* local excluiu; se o remoto editou, a edição fica */
+          else if (!bv && lv && rv) out.push(mergeItemFields(null, lv, rv));
+          else if (lv) out.push(cloneVal(lv));
+          else if (rv) out.push(cloneVal(rv));
+          /* só na base: excluído dos dois lados */
+        });
+        return out;
+      }
+      function mergeStates(base, local, remote) {
+        var b = base || { goals: [], reserve: { target: 0, monthly: 0, entries: [] }, trips: [], checkins: [], activity: [], _updatedAt: "" };
+        function scalar(bv, lv, rv) { return sameJson(lv, bv) ? rv : lv; }
+        var out = {
+          goals: mergeList(b.goals, local.goals, remote.goals, mergeKeyById),
+          reserve: {
+            target: scalar(b.reserve.target, local.reserve.target, remote.reserve.target),
+            monthly: scalar(b.reserve.monthly, local.reserve.monthly, remote.reserve.monthly),
+            entries: mergeList(b.reserve.entries, local.reserve.entries, remote.reserve.entries, mergeKeyById)
+          },
+          trips: mergeList(b.trips, local.trips, remote.trips, mergeKeyById),
+          checkins: mergeList(b.checkins, local.checkins, remote.checkins, mergeKeyByMonth),
+          activity: mergeList(b.activity, local.activity, remote.activity, mergeKeyById),
+          _updatedAt: (local._updatedAt || "") > (remote._updatedAt || "") ? local._updatedAt : remote._updatedAt
+        };
+        function findById(list, id) {
+          var found = null;
+          (list || []).forEach(function (it) { if (it && it.id === id) found = it; });
+          return found;
+        }
+        out.trips.forEach(function (t) {
+          var bt = findById(b.trips, t.id), lt = findById(local.trips, t.id), rt = findById(remote.trips, t.id);
+          t.items = mergeList(bt ? bt.items : [], lt ? lt.items : [], rt ? rt.items : [], mergeKeyById);
+        });
+        out.activity.sort(function (x, y) { return (x.ts || "") < (y.ts || "") ? -1 : ((x.ts || "") > (y.ts || "") ? 1 : 0); });
+        if (out.activity.length > 120) out.activity = out.activity.slice(out.activity.length - 120);
+        return out;
+      }
+      /* merge:fim */
+
+      /* Ao aplicar uma atualização que chegou do outro aparelho, o que a pessoa está
+         digitando aqui não pode sumir: guardamos os campos em edição e devolvemos depois. */
+      function snapshotEditing() {
+        var snap = { values: {}, focusId: "", selStart: null, selEnd: null };
+        function keep(id) {
+          var el = document.getElementById(id);
+          if (el && el.value) snap.values[id] = el.value;
+        }
+        keep("aporteValue");
+        keep("aporteNote");
+        var rt = document.getElementById("resTargetInput");
+        if (rt && (document.activeElement === rt || parseMoney(rt.value) !== (state.reserve.target || 0))) snap.values.resTargetInput = rt.value;
+        var rm = document.getElementById("resMonthlyInput");
+        if (rm && (document.activeElement === rm || parseMoney(rm.value) !== (state.reserve.monthly || 0))) snap.values.resMonthlyInput = rm.value;
+        document.querySelectorAll(".trip-add input").forEach(function (el) {
+          if (el.id && el.value) snap.values[el.id] = el.value;
+        });
+        var ae = document.activeElement;
+        if (ae && ae.id && snap.values[ae.id] !== undefined) {
+          snap.focusId = ae.id;
+          try { snap.selStart = ae.selectionStart; snap.selEnd = ae.selectionEnd; } catch (e) {}
+        }
+        return snap;
+      }
+      function restoreEditing(snap) {
+        Object.keys(snap.values).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.value = snap.values[id];
+        });
+        if (snap.focusId) {
+          var el = document.getElementById(snap.focusId);
+          if (el && document.activeElement !== el) {
+            el.focus();
+            try { if (snap.selStart !== null) el.setSelectionRange(snap.selStart, snap.selEnd); } catch (e) {}
+          }
+        }
+      }
+      function notifyRemoteChanges(prevState, nextState) {
+        var prevIds = {};
+        (prevState.activity || []).forEach(function (a) { if (a.id) prevIds[a.id] = true; });
+        var fresh = (nextState.activity || []).filter(function (a) {
+          return a.id && !prevIds[a.id] && a.who && a.who !== currentProfile;
+        });
+        if (fresh.length) {
+          var last = fresh[fresh.length - 1];
+          var who = PROFILE_LABELS[last.who] || "Atualização";
+          var msg = who + " " + (last.text || "atualizou o app") +
+            (fresh.length > 1 ? " (+" + (fresh.length - 1) + (fresh.length - 1 === 1 ? " mudança" : " mudanças") + ")" : "") +
+            ". Já está atualizado aqui.";
+          toast(msg.length > 150 ? msg.slice(0, 147) + "…" : msg);
+        } else {
+          toast("Chegou uma atualização da nuvem — já está refletida aqui.");
+        }
+      }
+      function applyRemote(remote, notify) {
+        var prev = state;
+        var snap = snapshotEditing();
+        state = remote;
+        baseState = cloneState(remote);
+        persistLocal();
+        renderAll();
+        restoreEditing(snap);
+        checkWhatsNew();
+        if (notify) notifyRemoteChanges(prev, remote);
+      }
+      function adoptMerged(remote, notify) {
+        var prev = state;
+        var snap = snapshotEditing();
+        var merged = mergeStates(baseState, state, remote);
+        merged._updatedAt = new Date().toISOString();
+        state = merged;
+        persistLocal();
+        renderAll();
+        restoreEditing(snap);
+        checkWhatsNew();
+        if (notify) notifyRemoteChanges(prev, merged);
+      }
+
+      function fetchRemote() {
+        return fetch(SYNC_URL + "?t=" + Date.now(), { method: "GET", cache: "no-store" })
+          .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+          .then(function (remoteRaw) { return normalizeState(remoteRaw); });
+      }
+      function postCurrent(manual) {
         setSyncStatus("is-busy", "Salvando online…");
-        fetch(SYNC_URL, {
+        var snapshot = cloneState(state);
+        return fetch(SYNC_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(state)
+          body: JSON.stringify(snapshot)
         }).then(function (r) {
           if (!r.ok) throw new Error("http " + r.status);
           return r.text();
         }).then(function () {
-          syncBusy = false;
-          setSyncStatus("is-ok", "Online — sincronizado às " + syncTimeLabel() + ". Você e a Francesca veem os mesmos dados.");
-          if (syncQueued) { syncQueued = false; pushSync(); }
+          baseState = snapshot;
+          if (isLocalDirty()) scheduleSync();
+          else {
+            setSyncOk();
+            if (manual) toast("Tudo sincronizado — vocês estão vendo os mesmos dados.");
+          }
         }).catch(function () {
-          syncBusy = false;
-          syncQueued = false;
           setSyncStatus("is-error", "Sem conexão agora — ficou salvo neste aparelho e o app tenta enviar de novo sozinho.");
+          if (manual) toast("Sem conexão com a nuvem no momento.");
         });
       }
+      function finishSync() {
+        syncBusy = false;
+        if (syncQueued) { syncQueued = false; pushSync(false); }
+      }
+      function scheduleSync() {
+        setSyncStatus("is-busy", "Salvando online…");
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(function () { syncTimer = null; pushSync(false); }, 900);
+      }
+      function pushSync(manual) {
+        if (syncBusy) { syncQueued = true; return Promise.resolve(); }
+        clearTimeout(syncTimer);
+        syncTimer = null;
+        syncBusy = true;
+        setSyncStatus("is-busy", "Salvando online…");
+        /* Antes de salvar, confere a nuvem: se o outro aparelho registrou algo nesse
+           meio-tempo, combina as mudanças em vez de sobrescrever o que ele fez. */
+        return fetchRemote().then(function (remote) {
+          if (baseState !== null && !sameContent(remote, baseState)) adoptMerged(remote, true);
+          else if (baseState === null && stateHasData(remote) && !sameContent(remote, state)) adoptMerged(remote, false);
+          return postCurrent(manual);
+        }).catch(function () {
+          setSyncStatus("is-error", "Sem conexão agora — ficou salvo neste aparelho e o app tenta enviar de novo sozinho.");
+          if (manual) toast("Sem conexão com a nuvem no momento.");
+        }).then(finishSync);
+      }
+      function handleRemote(remote, manual) {
+        if (baseState !== null && sameContent(remote, baseState)) {
+          baseState = cloneState(remote);
+          if (isLocalDirty()) return postCurrent(manual);
+          setSyncOk();
+          if (manual) toast("Tudo sincronizado — nada novo por aqui.");
+          return null;
+        }
+        if (baseState === null) {
+          /* Primeira sincronização neste aparelho: ainda não sabemos o que já estava na nuvem. */
+          if (sameContent(remote, state)) {
+            baseState = cloneState(remote);
+            setSyncOk();
+            if (manual) toast("Tudo sincronizado — nada novo por aqui.");
+            return null;
+          }
+          var remoteHas = stateHasData(remote);
+          var localHas = stateHasData(state);
+          if (!remoteHas && !remote._updatedAt) {
+            if (localHas || state._updatedAt) return postCurrent(manual);
+            baseState = cloneState(remote);
+            setSyncOk();
+            return null;
+          }
+          if (editedThisSession && localHas) {
+            adoptMerged(remote, false);
+            return postCurrent(manual);
+          }
+          if (!localHas || (remote._updatedAt || "") >= (state._updatedAt || "")) {
+            applyRemote(remote, false);
+            setSyncOk();
+            if (manual) toast("Dados atualizados da nuvem.");
+            return null;
+          }
+          return postCurrent(manual);
+        }
+        /* A nuvem mudou desde a última sincronização: é mudança do outro aparelho. */
+        if (!isLocalDirty()) {
+          applyRemote(remote, true);
+          setSyncOk();
+          return null;
+        }
+        adoptMerged(remote, true);
+        return postCurrent(manual);
+      }
       function pullSync(manual) {
-        setSyncStatus("is-busy", "Buscando os dados mais recentes…");
-        return fetch(SYNC_URL + "?t=" + Date.now(), { method: "GET" })
-          .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-          .then(function (remoteRaw) {
-            var remote = normalizeState(remoteRaw);
-            var remoteHas = stateHasData(remote);
-            var localHas = stateHasData(state);
-            var remoteNewer = (remote._updatedAt || "") > (state._updatedAt || "");
-            if (remoteHas && (!localHas || remoteNewer)) {
-              state = remote;
-              persistLocal();
-              renderAll();
-              checkWhatsNew();
-              setSyncStatus("is-ok", "Online — dados atualizados às " + syncTimeLabel() + ". Você e a Francesca veem os mesmos dados.");
-              if (manual) toast("Dados atualizados da nuvem.");
-            } else if (localHas && (!remoteHas || (state._updatedAt || "") > (remote._updatedAt || ""))) {
-              pushSync();
-            } else {
-              setSyncStatus("is-ok", "Online — sincronizado. Você e a Francesca veem os mesmos dados.");
-              if (manual) toast("Tudo sincronizado — nada novo por aqui.");
-            }
-          })
-          .catch(function () {
-            setSyncStatus("is-error", "Não consegui falar com a nuvem agora — o app segue com os dados deste aparelho.");
-            if (manual) toast("Sem conexão com a nuvem no momento.");
-          })
-          .then(function () { finalizeBaseline(); });
+        if (syncBusy) return Promise.resolve();
+        /* Voltar para a tela dispara vários eventos de uma vez (foco, visibilidade):
+           uma busca só resolve, as outras esperam a próxima verificação. */
+        if (!manual && Date.now() - lastPullAt < 3000) return Promise.resolve();
+        lastPullAt = Date.now();
+        if (manual) setSyncStatus("is-busy", "Buscando os dados mais recentes…");
+        syncBusy = true;
+        return fetchRemote().then(function (remote) {
+          return handleRemote(remote, manual);
+        }).catch(function () {
+          setSyncStatus("is-error", "Não consegui falar com a nuvem agora — o app continua tentando sozinho e atualiza assim que a conexão voltar.");
+          if (manual) toast("Sem conexão com a nuvem no momento.");
+        }).then(function () { finishSync(); finalizeBaseline(); });
       }
 
       function esc(s) {
@@ -2860,10 +3095,18 @@
         renderNavCounts();
       }
       document.getElementById("btnSyncNow").addEventListener("click", function () { pullSync(true); });
+      /* Atualização forçada: o que um registra aparece no aparelho do outro sozinho.
+         Com o app aberto, ele verifica a nuvem de tempos em tempos; ao voltar para a
+         tela, focar a janela ou recuperar a conexão, a busca é imediata. */
       document.addEventListener("visibilitychange", function () {
         if (!document.hidden) pullSync(false);
       });
+      window.addEventListener("focus", function () { pullSync(false); });
+      window.addEventListener("pageshow", function () { pullSync(false); });
       window.addEventListener("online", function () { pullSync(false); });
+      setInterval(function () {
+        if (!document.hidden) pullSync(false);
+      }, AUTO_SYNC_MS);
 
       if (!testStorage()) { storageOK = false; showStorageWarn(); }
       renderAll();

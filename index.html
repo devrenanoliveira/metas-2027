@@ -5,7 +5,8 @@
     (() => {
       const params = new URLSearchParams(location.hash.slice(1));
       const root = document.documentElement;
-      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
       const widget = params.get("hatch_view") === "widget";
       root.dataset.hatchView = widget ? "widget" : "app";
       if (widget) {
@@ -867,6 +868,382 @@
       }
       /* Sem a classe (computador de verdade), a largura volta ao normal */
       html.app-layout .wrap { padding-left: 14px; padding-right: 14px; }
+    </style>
+    <style id="visual-refresh">
+      /* ================================================================
+         Repaginada visual (2026-12-28): mesma identidade do casal —
+         oliveira, verde profundo, dourado e terracota — com mais
+         profundidade, cor por seção e um sistema de movimento:
+         entradas escalonadas por tela, folhas à deriva no hero,
+         números que contam, barras com brilho e micro-interações
+         em botões, abas, cards e diálogos. Só apresentação: nenhuma
+         regra de dados/sincronização muda aqui.
+         ================================================================ */
+      :root {
+        --radius: 20px;
+        --shadow: 0 12px 32px rgba(36, 49, 38, .12), 0 2px 8px rgba(36, 49, 38, .06);
+        --shadow-lift: 0 20px 44px rgba(36, 49, 38, .18), 0 4px 12px rgba(36, 49, 38, .08);
+        --ease-out: cubic-bezier(.22, 1, .36, 1);
+        --ease-spring: cubic-bezier(.34, 1.45, .5, 1);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --shadow: 0 12px 32px rgba(0,0,0,.42), 0 2px 8px rgba(0,0,0,.3); --shadow-lift: 0 20px 44px rgba(0,0,0,.55), 0 4px 12px rgba(0,0,0,.35); }
+      }
+      ::selection { background: #e9b558; color: #33270a; }
+      :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+
+      /* Fundo: véus de cor da paleta sobre o padrão de folhas */
+      body {
+        background-image:
+          radial-gradient(900px 480px at 12% -80px, rgba(185, 130, 46, .14), transparent 62%),
+          radial-gradient(820px 520px at 96% 120px, rgba(46, 93, 58, .13), transparent 60%),
+          radial-gradient(700px 500px at 50% 115%, rgba(192, 95, 46, .09), transparent 62%),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%232e5d3a' fill-opacity='0.055'%3E%3Cellipse cx='28' cy='42' rx='11' ry='4' transform='rotate(-48 28 42)'/%3E%3Cellipse cx='44' cy='28' rx='11' ry='4' transform='rotate(-48 44 28)'/%3E%3Cellipse cx='98' cy='104' rx='11' ry='4' transform='rotate(-48 98 104)'/%3E%3Cellipse cx='114' cy='90' rx='11' ry='4' transform='rotate(-48 114 90)'/%3E%3C/g%3E%3Cg fill='none' stroke='%232e5d3a' stroke-opacity='0.06' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M14 62 Q24 38 48 18'/%3E%3Cpath d='M84 124 Q94 100 118 80'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: auto, auto, auto, 140px 140px;
+        background-attachment: fixed, fixed, fixed, scroll;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-image:
+            radial-gradient(900px 480px at 12% -80px, rgba(223, 186, 106, .10), transparent 62%),
+            radial-gradient(820px 520px at 96% 120px, rgba(143, 199, 155, .10), transparent 60%),
+            radial-gradient(700px 500px at 50% 115%, rgba(229, 141, 85, .07), transparent 62%),
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23a9dcb4' fill-opacity='0.05'%3E%3Cellipse cx='28' cy='42' rx='11' ry='4' transform='rotate(-48 28 42)'/%3E%3Cellipse cx='44' cy='28' rx='11' ry='4' transform='rotate(-48 44 28)'/%3E%3Cellipse cx='98' cy='104' rx='11' ry='4' transform='rotate(-48 98 104)'/%3E%3Cellipse cx='114' cy='90' rx='11' ry='4' transform='rotate(-48 114 90)'/%3E%3C/g%3E%3Cg fill='none' stroke='%23a9dcb4' stroke-opacity='0.05' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M14 62 Q24 38 48 18'/%3E%3Cpath d='M84 124 Q94 100 118 80'/%3E%3C/g%3E%3C/svg%3E");
+        }
+      }
+
+      /* ---------- Movimento: entradas ---------- */
+      @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      @keyframes popIn { 0% { opacity: 0; transform: scale(.92) translateY(8px); } 100% { opacity: 1; transform: none; } }
+      .hero { animation: riseIn .65s var(--ease-out) both; }
+      .sync-bar { animation: riseIn .55s var(--ease-out) .12s both; }
+      .profile-bar { animation: riseIn .55s var(--ease-out) .2s both; }
+      .alerts-stack > * { animation: popIn .45s var(--ease-spring) both; }
+      /* Ao trocar de tema, o conteúdo entra em cascata (o display:none→block reinicia a animação) */
+      .view-panel { animation: none; }
+      .view-panel > * { animation: riseIn .5s var(--ease-out) both; }
+      .view-panel > *:nth-child(2) { animation-delay: .06s; }
+      .view-panel > *:nth-child(3) { animation-delay: .12s; }
+      .view-panel > *:nth-child(4) { animation-delay: .18s; }
+      .view-panel > *:nth-child(5) { animation-delay: .24s; }
+      .view-panel > *:nth-child(n+6) { animation-delay: .3s; }
+      /* Cards recém-renderizados (inclusive quando chega mudança do outro aparelho) */
+      .stat, .quick-card, .cal-cell, .goal-card, .trip-card, .checkin-card, .ach-card, .cat-banner {
+        animation: riseIn .5s var(--ease-out) both;
+      }
+      .summary .stat:nth-child(2), .quick-grid .quick-card:nth-child(2),
+      .goal-grid .goal-card:nth-child(2), .ach-grid .ach-card:nth-child(2) { animation-delay: .07s; }
+      .summary .stat:nth-child(3), .quick-grid .quick-card:nth-child(3),
+      .goal-grid .goal-card:nth-child(3), .ach-grid .ach-card:nth-child(3) { animation-delay: .14s; }
+      .summary .stat:nth-child(4), .quick-grid .quick-card:nth-child(4),
+      .goal-grid .goal-card:nth-child(4), .ach-grid .ach-card:nth-child(4) { animation-delay: .21s; }
+      .goal-grid .goal-card:nth-child(n+5), .ach-grid .ach-card:nth-child(n+5) { animation-delay: .26s; }
+      .cal-grid .cal-cell:nth-child(3n+2) { animation-delay: .06s; }
+      .cal-grid .cal-cell:nth-child(3n) { animation-delay: .12s; }
+      .checkin-list .checkin-card:nth-child(2), .trip-card:nth-of-type(2) { animation-delay: .08s; }
+      .checkin-list .checkin-card:nth-child(n+3) { animation-delay: .15s; }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        border-radius: 32px;
+        background:
+          radial-gradient(560px 340px at 88% -10%, rgba(233, 181, 88, .30), transparent 62%),
+          radial-gradient(480px 380px at -6% 108%, rgba(95, 114, 56, .45), transparent 60%),
+          linear-gradient(128deg, #2a5238 0%, #1e4230 46%, #14301f 100%);
+        border: 1px solid rgba(233, 181, 88, .35);
+        box-shadow: 0 26px 56px rgba(20, 48, 31, .38), 0 6px 16px rgba(20, 48, 31, .22);
+      }
+      @media (prefers-color-scheme: dark) {
+        .hero { background:
+          radial-gradient(560px 340px at 88% -10%, rgba(233, 181, 88, .24), transparent 62%),
+          radial-gradient(480px 380px at -6% 108%, rgba(95, 114, 56, .38), transparent 60%),
+          linear-gradient(128deg, #265033 0%, #1c3d2b 46%, #112a1b 100%); }
+      }
+      /* Folhas do padrão à deriva, bem devagar */
+      .hero::before { animation: leafDrift 26s linear infinite; }
+      @keyframes leafDrift { from { background-position: 0 0; } to { background-position: 160px -160px; } }
+      .hero-olive { animation: oliveSway 7s ease-in-out infinite alternate; transform-origin: 20% 85%; }
+      .hero-olive--br { animation-delay: -3.5s; }
+      @keyframes oliveSway { from { rotate: -4deg; } to { rotate: 5deg; } }
+      .hero-kicker {
+        align-self: flex-start; padding: 6px 14px; border-radius: 999px;
+        background: rgba(233, 181, 88, .16); border: 1px solid rgba(233, 181, 88, .45); color: #f0c877;
+      }
+      .hero h1 { letter-spacing: -.015em; text-wrap: balance; }
+      .hero h1 em {
+        background: linear-gradient(92deg, #f0c877, #e9b558 55%, #d99a35);
+        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #e9b558;
+        border-bottom: 4px solid rgba(233, 181, 88, .55);
+        border-radius: 2px;
+        padding-bottom: 1px;
+      }
+      .olive-symbol { backdrop-filter: blur(4px); transition: transform .25s var(--ease-spring), background .25s ease; }
+      .olive-symbol:hover { transform: translateY(-2px) rotate(-1deg); background: rgba(243,239,224,.2); }
+      .hero-img img { animation: heroKenBurns 22s ease-in-out infinite alternate; will-change: transform; }
+      @keyframes heroKenBurns { from { transform: scale(1.02); } to { transform: scale(1.1) translateY(-1.5%); } }
+      .hero-img::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(90deg, rgba(20,48,31,.42), transparent 26%),
+                    linear-gradient(0deg, rgba(20,48,31,.28), transparent 34%);
+      }
+      /* Folhinhas flutuantes injetadas pelo script visual */
+      .hero-leaf { position: absolute; z-index: 2; pointer-events: none; color: rgba(240, 200, 119, .75); animation: leafFloat linear infinite; }
+      @keyframes leafFloat {
+        0% { transform: translate3d(0, 12px, 0) rotate(0deg); opacity: 0; }
+        12% { opacity: .9; }
+        55% { transform: translate3d(14px, -46px, 0) rotate(120deg); }
+        88% { opacity: .85; }
+        100% { transform: translate3d(-6px, -96px, 0) rotate(240deg); opacity: 0; }
+      }
+
+      /* ---------- Botões ---------- */
+      .btn {
+        background: linear-gradient(160deg, #35704a, var(--green) 55%, #26503a);
+        box-shadow: 0 8px 20px rgba(30, 66, 48, .30), inset 0 1px 0 rgba(255,255,255,.22);
+        transition: transform .18s var(--ease-spring), box-shadow .2s ease, filter .2s ease;
+        position: relative; overflow: hidden;
+      }
+      @media (prefers-color-scheme: dark) { .btn { background: linear-gradient(160deg, #a9dcb4, var(--green) 60%, #6fae7e); } }
+      .btn:hover { filter: brightness(1.07); transform: translateY(-2px); box-shadow: 0 13px 26px rgba(30,66,48,.34), inset 0 1px 0 rgba(255,255,255,.22); }
+      .btn:active { transform: translateY(0) scale(.96); }
+      .btn-terra { background: linear-gradient(160deg, #d97742, var(--terra) 58%, #9c4a20); box-shadow: 0 8px 20px rgba(192,95,46,.32), inset 0 1px 0 rgba(255,255,255,.22); }
+      .btn-on-green { background: linear-gradient(160deg, #f4cf84, #e9b558 58%, #d99a35); box-shadow: 0 10px 24px rgba(217,154,53,.42), inset 0 1px 0 rgba(255,255,255,.5); }
+      .btn-on-green::after, .fab-new::after {
+        content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%;
+        background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+        transform: skewX(-18deg); animation: btnShine 3.6s ease-in-out infinite;
+      }
+      @keyframes btnShine { 0%, 55% { left: -70%; } 85%, 100% { left: 130%; } }
+      .btn-ghost, .btn-outline-green, .btn-danger-ghost { box-shadow: none; background: transparent; }
+      .btn-ghost:hover, .btn-danger-ghost:hover { background: var(--surface-2); }
+      .btn-outline-green:hover { background: rgba(243,239,224,.14); }
+      .icon-btn { transition: transform .16s var(--ease-spring), background .18s ease, border-color .18s ease; }
+      .icon-btn:hover { transform: translateY(-1px); border-color: var(--green); }
+      .icon-btn:active { transform: scale(.95); }
+      .icon-btn.primary { background: linear-gradient(160deg, #35704a, var(--green) 60%, #26503a); box-shadow: 0 6px 16px rgba(30,66,48,.28); }
+      @media (prefers-color-scheme: dark) { .icon-btn.primary { background: linear-gradient(160deg, #a9dcb4, var(--green) 60%, #6fae7e); } }
+
+      /* ---------- Barras de sincronização e perfil ---------- */
+      .sync-bar, .profile-bar { border-radius: 18px; }
+      .sync-dot { position: relative; }
+      .sync-dot.is-ok::after, .sync-dot.is-busy::after {
+        content: ""; position: absolute; inset: -5px; border-radius: 50%;
+        border: 2px solid currentColor; opacity: 0; animation: dotPing 2.2s ease-out infinite;
+      }
+      .sync-dot.is-ok { color: var(--green); } .sync-dot.is-busy { color: var(--gold); }
+      @keyframes dotPing { 0% { transform: scale(.55); opacity: .75; } 70%, 100% { transform: scale(1.25); opacity: 0; } }
+      .profile-avatar { box-shadow: 0 6px 14px rgba(36,49,38,.22), inset 0 1px 0 rgba(255,255,255,.3); }
+      .profile-option { transition: transform .2s var(--ease-spring), border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+      .profile-option:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+      .profile-option:active { transform: scale(.97); }
+
+      /* ---------- Menu lateral ---------- */
+      .sidebar { border-radius: 24px; background: linear-gradient(180deg, var(--surface), var(--surface) 55%, var(--olive-soft) 160%); }
+      .nav-item { transition: background .18s ease, color .18s ease, transform .18s var(--ease-spring); }
+      .nav-item:hover { transform: translateX(3px); }
+      .nav-item:active { transform: scale(.98); }
+      .nav-item.is-active {
+        background: linear-gradient(135deg, #2a5238, var(--green-strong) 60%, #17351f);
+        box-shadow: 0 10px 22px rgba(30,66,48,.32);
+      }
+      @media (prefers-color-scheme: dark) { .nav-item.is-active { background: linear-gradient(135deg, #b7e3c0, var(--green-strong) 60%, #7fb98d); } }
+      .nav-ico { transition: transform .22s var(--ease-spring), background .2s ease, color .2s ease; }
+      .nav-item:hover .nav-ico, .quick-card:hover .nav-ico, .more-item:hover .nav-ico { transform: rotate(-7deg) scale(1.1); }
+      .nav-count { transition: transform .2s var(--ease-spring); }
+      .nav-item.is-active .nav-count { transform: scale(1.08); }
+      .sidebar-tip { background: linear-gradient(150deg, var(--olive-soft), var(--gold-soft)); }
+
+      /* ---------- Resumo e atalhos ---------- */
+      .stat { position: relative; overflow: hidden; transition: transform .22s var(--ease-spring), box-shadow .22s ease; }
+      .stat::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, #35704a, #5f7238); }
+      .stat:nth-child(2)::before { background: linear-gradient(90deg, #e9b558, #b9822e); }
+      .stat:nth-child(3)::before { background: linear-gradient(90deg, #d97742, #c05f2e); }
+      .stat:nth-child(4)::before { background: linear-gradient(90deg, #879a5a, #3f5226); }
+      .stat:hover, .quick-card:hover, .goal-card:hover, .trip-card:hover, .checkin-card:hover, .ach-card:hover, .cal-cell:hover {
+        transform: translateY(-4px); box-shadow: var(--shadow-lift);
+      }
+      .stat .stat-value { letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+      .quick-card { position: relative; overflow: hidden; transition: transform .22s var(--ease-spring), box-shadow .22s ease, border-color .2s ease; }
+      .quick-card::after {
+        content: "→"; position: absolute; right: 16px; top: 14px; font-weight: 800; color: var(--terra);
+        opacity: 0; transform: translateX(-8px); transition: opacity .2s ease, transform .25s var(--ease-spring);
+      }
+      .quick-card:hover::after { opacity: 1; transform: none; }
+      .quick-card:active { transform: scale(.98); }
+
+      /* Barras de progresso com gradiente e brilho correndo */
+      .bar { height: 11px; box-shadow: inset 0 1px 3px rgba(36,49,38,.16); }
+      .bar > i {
+        position: relative; overflow: hidden;
+        background: linear-gradient(90deg, #26503a, var(--green) 55%, #5f9a6d);
+        transition: width .9s var(--ease-out);
+      }
+      .bar.terra > i { background: linear-gradient(90deg, #9c4a20, var(--terra) 55%, #e58d55); }
+      .bar.gold > i { background: linear-gradient(90deg, #9a6a1f, var(--gold) 55%, #e9b558); }
+      .bar > i::after {
+        content: ""; position: absolute; inset: 0;
+        background: repeating-linear-gradient(115deg, rgba(255,255,255,.20) 0 10px, transparent 10px 20px);
+        animation: barStripes 1.15s linear infinite;
+      }
+      @keyframes barStripes { from { background-position: 0 0; } to { background-position: 28px 0; } }
+
+      /* ---------- Calendário do ano ---------- */
+      .cal-cell { transition: transform .2s var(--ease-spring), box-shadow .2s ease, border-color .2s ease; }
+      .cal-cell:hover { border-color: var(--olive-light); }
+      .cal-cell.is-now {
+        background: linear-gradient(160deg, var(--terra-soft), var(--surface) 72%);
+        box-shadow: 0 10px 24px rgba(192,95,46,.22);
+      }
+      .cal-cell.is-now .cal-month::after {
+        content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+        background: var(--terra); margin-left: 7px; vertical-align: 2px;
+        animation: nowPulse 1.8s ease-in-out infinite;
+      }
+      @keyframes nowPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: .55; } }
+      .cal-cell.is-past { filter: saturate(.55); }
+
+      /* ---------- Metas ---------- */
+      .chip { transition: transform .18s var(--ease-spring), background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease; }
+      .chip:hover { transform: translateY(-2px); border-color: var(--green); }
+      .chip:active { transform: scale(.95); }
+      .chip[aria-pressed="true"] {
+        background: linear-gradient(135deg, #2a5238, var(--green-strong) 65%, #17351f);
+        box-shadow: 0 8px 18px rgba(30,66,48,.30);
+      }
+      @media (prefers-color-scheme: dark) { .chip[aria-pressed="true"] { background: linear-gradient(135deg, #b7e3c0, var(--green-strong) 65%, #7fb98d); } }
+      .cat-banner img { transition: transform .8s var(--ease-out); }
+      .cat-banner:hover img { transform: scale(1.06); }
+      .cat-banner .cat-banner-label { backdrop-filter: blur(6px); border: 1px solid rgba(243,239,224,.35); box-shadow: 0 8px 20px rgba(0,0,0,.28); }
+      .goal-card { transition: transform .22s var(--ease-spring), box-shadow .22s ease, border-color .2s ease; }
+      .goal-card.is-done {
+        background: linear-gradient(165deg, var(--green-soft), var(--surface) 58%);
+        border-color: var(--gold); box-shadow: 0 12px 28px rgba(185,130,46,.20);
+      }
+      .done-tag { background: var(--gold-soft); border: 1px solid var(--gold); padding: 3px 11px; border-radius: 999px; }
+      .badge { box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+      .idea-chip { transition: transform .18s var(--ease-spring), background .18s ease; }
+      .idea-chip:hover { transform: translateY(-2px) rotate(-.6deg); }
+      .empty { background: linear-gradient(165deg, var(--surface), var(--olive-soft) 150%); }
+      .empty-olive { animation: oliveSway 5s ease-in-out infinite alternate; transform-origin: 20% 85%; }
+
+      /* ---------- Reserva, viagens, check-in, conquistas ---------- */
+      .panel { transition: box-shadow .22s ease; }
+      .ring svg { filter: drop-shadow(0 8px 16px rgba(192,95,46,.28)); }
+      #ringFg { transition: stroke-dashoffset 1.1s var(--ease-out); }
+      .ring .ring-pct { font-variant-numeric: tabular-nums; }
+      .insight { background: linear-gradient(150deg, var(--green-soft), var(--gold-soft) 135%); }
+      .field input, .field select, .field textarea { transition: border-color .18s ease, box-shadow .18s ease; }
+      .field input:focus, .field select:focus, .field textarea:focus {
+        outline: none; border-color: var(--green); box-shadow: 0 0 0 4px var(--green-soft);
+      }
+      .entry-row, .trip-item-row, .activity-row, .whatsnew-row { transition: background .16s ease; border-radius: 8px; }
+      .entry-row:hover, .trip-item-row:hover, .activity-row:hover { background: var(--surface-2); }
+      .trip-card, .checkin-card, .ach-card { transition: transform .22s var(--ease-spring), box-shadow .22s ease; }
+      .stars { text-shadow: 0 2px 8px rgba(185,130,46,.45); letter-spacing: 3px; }
+      .ach-hero {
+        background:
+          radial-gradient(460px 260px at 92% -20%, rgba(233,181,88,.34), transparent 62%),
+          linear-gradient(128deg, #2a5238, #1e4230 55%, #14301f);
+        border: 1px solid rgba(233,181,88,.35);
+        box-shadow: 0 20px 42px rgba(20,48,31,.32);
+      }
+      .ach-card::after {
+        content: ""; position: absolute; top: 0; bottom: 0; left: -80%; width: 50%; pointer-events: none;
+        background: linear-gradient(100deg, transparent, rgba(233,181,88,.20), transparent);
+        transform: skewX(-16deg); transition: left .7s var(--ease-out);
+      }
+      .ach-card:hover::after { left: 130%; }
+      .ach-trophy, .celebration-body .cel-trophy { box-shadow: 0 8px 18px rgba(185,130,46,.30), inset 0 1px 0 rgba(255,255,255,.5); }
+      .celebration-body .cel-trophy { animation: trophyBounce .8s var(--ease-spring) both; }
+      @keyframes trophyBounce { 0% { transform: scale(.4) rotate(-14deg); } 60% { transform: scale(1.14) rotate(5deg); } 100% { transform: none; } }
+      .whatsnew-card { background: linear-gradient(165deg, var(--surface), var(--gold-soft) 160%); }
+      .reminder-card { background: linear-gradient(165deg, var(--gold-soft), var(--terra-soft) 150%); box-shadow: var(--shadow); }
+
+      /* ---------- Diálogos, aviso e rodapé ---------- */
+      dialog[open] { animation: dlgIn .38s var(--ease-spring) both; }
+      @keyframes dlgIn { from { opacity: 0; transform: translateY(26px) scale(.96); } to { opacity: 1; transform: none; } }
+      dialog::backdrop { background: rgba(15, 26, 17, .55); backdrop-filter: blur(5px); }
+      .toast {
+        border: 1px solid rgba(233,181,88,.55);
+        transition: transform .42s var(--ease-spring), opacity .3s ease;
+      }
+      .footer-olive { animation: oliveSway 6s ease-in-out infinite alternate; transform-origin: 20% 85%; }
+
+      /* ---------- Celular: barra de abas, FAB e folha "Mais" ---------- */
+      @media (max-width: 900px) {
+        .hero { border-radius: 26px; }
+        /* No app, os botões do hero são redundantes (FAB "+ Nova meta" e aba
+           Reserva) e caíam atrás da barra de abas fixa na primeira tela. */
+        .hero-cta { display: none; }
+        .hero-img::after { background: linear-gradient(0deg, rgba(20,48,31,.38), transparent 30%); }
+        .tabbar {
+          background: color-mix(in srgb, var(--surface) 88%, transparent);
+          backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+          border-top: 1px solid var(--line); border-radius: 22px 22px 0 0;
+        }
+        .tab-item { transition: color .18s ease, transform .16s var(--ease-spring); }
+        .tab-item:active { transform: scale(.92); }
+        .tab-ico { transition: background .2s ease, color .2s ease, transform .3s var(--ease-spring); }
+        .tab-item.is-active .tab-ico {
+          background: linear-gradient(150deg, var(--green-soft), var(--gold-soft));
+          transform: translateY(-3px) scale(1.08);
+          box-shadow: 0 7px 16px rgba(30,66,48,.20);
+        }
+        .fab-new {
+          background: linear-gradient(160deg, #f4cf84, #e9b558 58%, #d99a35);
+          box-shadow: 0 14px 30px rgba(217,154,53,.45), inset 0 1px 0 rgba(255,255,255,.55);
+          overflow: hidden; transition: transform .18s var(--ease-spring);
+          animation: fabIn .55s var(--ease-spring) .35s both;
+        }
+        .fab-new:active { transform: scale(.94); }
+        @keyframes fabIn { from { opacity: 0; transform: translateY(26px) scale(.85); } to { opacity: 1; transform: none; } }
+        .more-backdrop { backdrop-filter: blur(4px); }
+        .more-sheet { transition: transform .38s var(--ease-spring); }
+        .more-item { transition: background .16s ease, transform .16s var(--ease-spring); }
+        .more-item:active { transform: scale(.98); }
+        /* Sem hover no toque: cards não "levantam" grudados */
+        .stat:hover, .quick-card:hover, .goal-card:hover, .trip-card:hover,
+        .checkin-card:hover, .ach-card:hover, .cal-cell:hover { transform: none; box-shadow: var(--shadow); }
+        .goal-card.is-done:hover { box-shadow: 0 12px 28px rgba(185,130,46,.20); }
+      }
+      html.app-layout .tabbar {
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+        border-radius: 22px 22px 0 0;
+      }
+      html.app-layout .tab-item { transition: color .18s ease, transform .16s var(--ease-spring); }
+      html.app-layout .tab-item:active { transform: scale(.92); }
+      html.app-layout .tab-ico { transition: background .2s ease, color .2s ease, transform .3s var(--ease-spring); }
+      html.app-layout .tab-item.is-active .tab-ico {
+        background: linear-gradient(150deg, var(--green-soft), var(--gold-soft));
+        transform: translateY(-3px) scale(1.08);
+        box-shadow: 0 7px 16px rgba(30,66,48,.20);
+      }
+      html.app-layout .fab-new {
+        background: linear-gradient(160deg, #f4cf84, #e9b558 58%, #d99a35);
+        box-shadow: 0 14px 30px rgba(217,154,53,.45), inset 0 1px 0 rgba(255,255,255,.55);
+        overflow: hidden; transition: transform .18s var(--ease-spring);
+        animation: fabIn .55s var(--ease-spring) .35s both;
+      }
+      html.app-layout .more-sheet { transition: transform .38s var(--ease-spring); }
+      html.app-layout .hero-cta { display: none; }
+
+      /* ---------- Quem prefere menos movimento ---------- */
+      @media (prefers-reduced-motion: reduce) {
+        .hero, .sync-bar, .profile-bar, .alerts-stack > *, .view-panel > *,
+        .stat, .quick-card, .cal-cell, .goal-card, .trip-card, .checkin-card, .ach-card, .cat-banner,
+        .hero::before, .hero-olive, .hero-img img, .hero-leaf, .hero h1 em,
+        .btn-on-green::after, .fab-new, .fab-new::after, .bar > i::after,
+        .sync-dot::after, .cal-cell.is-now .cal-month::after,
+        .empty-olive, .footer-olive, .celebration-body .cel-trophy, dialog[open] {
+          animation: none !important;
+        }
+        .hero-leaf { display: none; }
+        .stat:hover, .quick-card:hover, .goal-card:hover, .trip-card:hover,
+        .checkin-card:hover, .ach-card:hover, .cal-cell:hover, .btn:hover,
+        .nav-item:hover, .chip:hover, .cat-banner:hover img { transform: none; }
+        #ringFg, .bar > i, .toast, .more-sheet, .tab-ico, .ach-card::after { transition: none !important; }
+      }
     </style>
   </head>
   <body>
@@ -3116,6 +3493,101 @@
       /* Sem perfil escolhido, NÃO abrimos o diálogo por cima do app: a barra de perfil
          já mostra "Quem está usando?" com o botão "Escolher perfil" bem visível, e a
          pessoa escolhe quando quiser, sem o app ficar bloqueado atrás de um modal. */
+    </script>
+    <script>
+      /* Camada só visual: folhinhas flutuando no hero e os números do resumo
+         contando até o valor. Não lê nem grava dados do app — observa o que já
+         foi renderizado. Se algo falhar aqui, o app segue igual. */
+      (function () {
+        "use strict";
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* Folhinhas douradas subindo no hero (símbolo da oliveira da família) */
+        try {
+          var hero = document.querySelector(".hero");
+          if (hero && !reduced) {
+            var spots = [
+              { left: "6%", bottom: "12%", size: 18, dur: 11, delay: 0 },
+              { left: "16%", bottom: "4%", size: 13, dur: 14, delay: 3.2 },
+              { left: "30%", bottom: "16%", size: 15, dur: 12.5, delay: 6.1 },
+              { left: "44%", bottom: "6%", size: 11, dur: 10, delay: 1.8 },
+              { left: "58%", bottom: "14%", size: 14, dur: 13.5, delay: 8.4 },
+              { left: "70%", bottom: "5%", size: 12, dur: 11.5, delay: 4.7 }
+            ];
+            spots.forEach(function (s) {
+              var leaf = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+              leaf.setAttribute("class", "hero-leaf");
+              leaf.setAttribute("aria-hidden", "true");
+              leaf.style.left = s.left;
+              leaf.style.bottom = s.bottom;
+              leaf.style.width = s.size + "px";
+              leaf.style.height = s.size + "px";
+              leaf.style.animationDuration = s.dur + "s";
+              leaf.style.animationDelay = s.delay + "s";
+              var use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+              use.setAttribute("href", "#olive-sprig");
+              leaf.appendChild(use);
+              hero.appendChild(leaf);
+            });
+          }
+        } catch (e) {}
+
+        /* Números do resumo contando: anima quando o conjunto de valores muda
+           (abertura do app e quando chega mudança do outro aparelho), sem
+           repetir a contagem a cada verificação da nuvem sem novidade. */
+        try {
+          var summary = document.getElementById("summary");
+          if (!summary || reduced) return;
+          var lastSignature = "";
+          var animating = false;
+
+          function parseValue(text) {
+            var m = String(text).match(/^(\D*?)([\d.]+(?:,\d+)?)(\D*)$/);
+            if (!m) return null;
+            var num = parseFloat(m[2].replace(/\./g, "").replace(",", "."));
+            if (!isFinite(num)) return null;
+            return { prefix: m[1], suffix: m[3], value: num, decimals: (m[2].split(",")[1] || "").length };
+          }
+          function formatValue(p, v) {
+            var s = v.toFixed(p.decimals);
+            var parts = s.split(".");
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            return p.prefix + parts.join(",") + p.suffix;
+          }
+          function countUp() {
+            if (animating) return;
+            var els = summary.querySelectorAll(".stat-value");
+            var items = [];
+            var signature = "";
+            els.forEach(function (el) {
+              signature += "|" + el.textContent;
+              var p = parseValue(el.textContent.trim());
+              if (p && p.value > 0) items.push({ el: el, p: p });
+            });
+            if (!items.length || signature === lastSignature) return;
+            lastSignature = signature;
+            animating = true;
+            var start = null, duration = 950;
+            items.forEach(function (it) { it.el.textContent = formatValue(it.p, 0); });
+            function frame(ts) {
+              if (!start) start = ts;
+              var t = Math.min(1, (ts - start) / duration);
+              var eased = 1 - Math.pow(1 - t, 3);
+              items.forEach(function (it) { it.el.textContent = formatValue(it.p, it.p.value * eased); });
+              if (t < 1) { requestAnimationFrame(frame); }
+              else {
+                items.forEach(function (it) { it.el.textContent = formatValue(it.p, it.p.value); });
+                animating = false;
+              }
+            }
+            requestAnimationFrame(frame);
+          }
+          new MutationObserver(function () {
+            if (!animating) countUp();
+          }).observe(summary, { childList: true, subtree: true, characterData: true });
+          countUp();
+        } catch (e) {}
+      })();
     </script>
   </body>
 </html>
